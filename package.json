@@ -1,0 +1,38 @@
+{
+  "name": "neuro-math",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node tests/content.mjs",
+    "dev": "vite --port 5180 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test --workers=2"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "gsap": "^3.15.1",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.90.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.8.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "prettier": "^3.10.2"
+  }
+}

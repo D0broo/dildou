@@ -1,0 +1,381 @@
+.graph {
+  overflow: clip;
+  --graph-height: calc(100dvh - var(--bar) - var(--trail));
+  height: var(--graph-height);
+}
+.sky {
+  position: relative;
+  height: var(--graph-height);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  isolation: isolate;
+}
+.mapScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+  scroll-padding-block: 20px;
+}
+.mapPlane {
+  overflow: clip;
+  perspective: 1250px;
+}
+.mapScroll:focus-visible,
+.study:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.graphTop {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1;
+  padding-block: clamp(17px, 4vh, 60px) 14px;
+}
+.graphTop small {
+  letter-spacing: 0.1em;
+  gap: 12px;
+  text-transform: uppercase;
+}
+.graphTop h1 {
+  font-size: clamp(38px, 4.5vw, 62px);
+  letter-spacing: -0.065em;
+  margin-top: 8px;
+}
+.graphTop h1 span {
+  color: #537698;
+}
+.controls,
+.switch,
+.hold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.switch,
+.hold {
+  background: #f4f9ff70;
+  border: 1px solid #ffffffe0;
+  backdrop-filter: blur(15px);
+  padding: 4px;
+  border-radius: 5px;
+}
+.controls button {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 9px 16px;
+  border-radius: 3px;
+}
+.controls .hold {
+  width: 49px;
+  height: 49px;
+  justify-content: center;
+}
+.switch [aria-pressed="true"] {
+  background: var(--ink);
+  color: #f0f6ff;
+}
+.field {
+  position: relative;
+  width: min(100%, 1720px);
+  height: clamp(450px, 100cqh, 940px);
+  margin: auto;
+  isolation: isolate;
+}
+.field > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 10%, black 92%, transparent);
+}
+.field > .signal {
+  z-index: 2;
+}
+.cell {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 97px;
+  height: 97px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--ink);
+}
+/* The visible dendrites extend beyond the small link around the nucleus. */
+@media (hover: hover) and (pointer: fine) {
+  .cell::after {
+    content: "";
+    position: absolute;
+    width: clamp(166px, min(18.8vw, 30svh), 296px);
+    aspect-ratio: 1;
+    clip-path: circle(50%);
+  }
+  .cell:nth-of-type(even)::after {
+    width: clamp(154px, min(16.9vw, 27svh), 268px);
+  }
+  .field.vertical .cell::after {
+    width: min(35vw, 140px);
+  }
+}
+.cell .arbor {
+  position: absolute;
+  max-width: none;
+  width: clamp(245px, min(29vw, 62cqh), 454px);
+  height: auto;
+  pointer-events: none;
+  mask-image: radial-gradient(circle, black 30%, transparent 50%);
+  filter: saturate(0.79);
+  animation: float 9s ease-in-out infinite alternate;
+}
+@keyframes float {
+  0% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+.sky[data-stop="true"] .arbor {
+  animation-play-state: paused;
+}
+.cell:nth-of-type(even) .arbor {
+  width: clamp(225px, min(26vw, 56cqh), 411px);
+}
+.cell:focus-visible .arbor {
+  filter: saturate(1.15) drop-shadow(0 0 13px #139de580);
+}
+.caption {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% + var(--gap));
+  width: min(19vw, 305px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+  isolation: isolate;
+}
+.caption:before {
+  content: "";
+  position: absolute;
+  inset: -16px -13px;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse,
+    #e8eff9 4%,
+    #e8eff9c4 41%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.caption small {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #394b66;
+}
+.caption strong {
+  font-size: clamp(15px, 1.35vw, 21px);
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.cell[data-active="true"] strong {
+  color: var(--brand-accent);
+}
+.cell[data-active="true"] small:before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--brand-accent);
+  margin-right: 7px;
+}
+.mapList {
+  padding: 22px 0 36px;
+}
+.mapList button {
+  display: flex;
+  gap: 26px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  font-size: 17px;
+  font-weight: 650;
+}
+.mapList svg {
+  margin-left: auto;
+}
+.reading .sky {
+  position: fixed;
+  inset: calc(var(--bar) + var(--trail)) 0 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sheet {
+  position: relative;
+}
+.paper {
+  background: #f8fbfd;
+  height: var(--graph-height);
+}
+.vertical {
+  max-width: 630px;
+}
+.vertical .cell {
+  width: 65px;
+  height: 65px;
+}
+.vertical .cell .arbor {
+  width: clamp(148px, 46vw, 235px);
+}
+.vertical .caption {
+  top: 50%;
+  left: calc(50% + clamp(63px, 20vw, 110px));
+  transform: translateY(-50%);
+  text-align: left;
+  align-items: flex-start;
+  width: 53vw;
+  max-width: 315px;
+}
+.vertical .caption strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .graphTop {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 16px;
+  }
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+  .controls .hold {
+    width: 42px;
+    height: 42px;
+  }
+  .controls button {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+  .mapList button {
+    font-size: 16px;
+    gap: 12px;
+  }
+  .vertical .caption strong {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal {
+    display: none;
+  }
+}
+
+.field:not(.vertical) .cell {
+  --gap: clamp(105px, min(12vw, 25cqh), 188px);
+}
+.field:not(.vertical) .cell:nth-of-type(even) .caption {
+  top: auto;
+  bottom: calc(50% + var(--gap) * 0.905);
+}
+.field:not(.vertical) .cell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: calc(var(--gap) + 2px);
+  width: 100%;
+}
+.field:not(.vertical) .cell:nth-of-type(even)::before {
+  top: auto;
+  bottom: 50%;
+}
+.vertical .cell::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  width: clamp(64px, 20vw, 110px);
+}
+.caption:before {
+  inset: -13px -9px;
+  background: #fffffff0;
+  filter: blur(11px);
+}
+.caption {
+  text-shadow:
+    0 1px 3px #f7fbff,
+    0 0 8px #f7fbff;
+}
+.vertical .caption:before {
+  inset: -6px -6px -6px -8px;
+  filter: blur(6px);
+}
+.dissolve {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: 4;
+}
+.dissolve.compact {
+  height: 100%;
+  max-width: 100%;
+}
+
+.caption:before {
+  inset: -9px -5px;
+  filter: blur(10px);
+}
+.graph .sky .caption {
+  color: #152c48;
+}
+.graph .sky .cell[data-active="true"] .caption strong {
+  color: var(--brand-accent);
+}
+@media (max-height: 510px) {
+  .graphTop {
+    padding-block: 7px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .graphTop small {
+    display: none;
+  }
+  .graphTop h1 {
+    font-size: 23px;
+    margin: 0;
+  }
+  .graphTop .controls {
+    width: auto;
+  }
+}
+@media (max-width: 560px) and (max-height: 510px) {
+  .graphTop {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+}
+.graphTop .allTopics {
+  gap: 6px;
+  letter-spacing: 0;
+  border-left: 1px solid var(--line);
+  color: var(--brand-accent);
+  padding-left: 10px;
+  text-transform: none;
+}
+.graphTop .allTopics:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.graphTop .allTopics .lucide {
+  width: 16px;
+}

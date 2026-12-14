@@ -1,0 +1,391 @@
+dialog.library {
+  width: min(96vw, 1510px);
+  max-height: none;
+  height: min(94dvh, 1180px);
+  background: linear-gradient(118deg, #f8fcfc, #e4eef4);
+  overflow: hidden;
+  color: var(--brand-ink);
+}
+.shelf {
+  --rail: clamp(282px, 26vw, 355px);
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.shelfHead {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #93acba52;
+}
+.shelfBrand {
+  width: calc(var(--rail) - 36px);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.shelfBrand svg {
+  width: 33px;
+  height: 33px;
+  color: var(--brand-accent);
+}
+.shelfBrand small,
+.bookPicker small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-accent);
+}
+.shelfBrand h2 {
+  font-size: 25px;
+  margin-top: 3px;
+}
+.bookPicker {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 10px 40px 10px 15px;
+  background: #ffffff8c;
+  clip-path: var(--key-cut);
+}
+.bookPicker span {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bookPicker svg {
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 9px);
+}
+.bookPicker:is(:hover, :focus-within) {
+  background: #d5e8ec;
+}
+.bookPicker select {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 15px;
+}
+.originalPdf,
+.closeBook,
+.tocToggle {
+  justify-content: center;
+  min-width: 38px;
+  height: 40px;
+}
+.originalPdf {
+  font-size: 14px;
+  gap: 5px;
+}
+.closeBook:hover,
+.closeBook:focus-visible {
+  background: #d3e5ea;
+}
+.shelfHead .tocToggle {
+  display: none;
+}
+.bookRail,
+.pageDesk {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.bookRail {
+  padding: 15px 0 8px;
+  border-right: 1px solid #adc6d461;
+}
+.bookFilter {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+  padding: 11px 14px;
+  margin: 0 15px 12px;
+  background: #dce8ed91;
+  clip-path: var(--key-cut);
+}
+.bookFilter:focus-within {
+  background: #cce2e9;
+}
+.bookFilter input {
+  font: 14px var(--mono);
+  outline: none;
+  width: 100%;
+  min-width: 0;
+}
+.bookToc {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 10px;
+  scroll-padding-block: 25px;
+}
+.tocItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font: 14px/1.4 var(--mono);
+  padding: 12px 11px;
+}
+.bookToc > div {
+  border-bottom: 1px solid #91adb638;
+}
+.tocItem:hover,
+.bookTasks button:hover {
+  background: #dcebef;
+}
+.tocItem[aria-current],
+.tocItem[aria-current]:enabled:hover {
+  background: var(--brand-accent);
+  color: white;
+  clip-path: var(--key-cut);
+}
+.tocItem[aria-current] small {
+  color: white;
+}
+.bookTasks {
+  display: flex;
+  padding: 0 8px 5px;
+  gap: 6px;
+}
+.bookTasks button {
+  font-size: 12px;
+  color: var(--brand-accent);
+  padding: 6px;
+}
+.scanNote {
+  padding: 12px 20px 6px;
+  line-height: 1.5;
+}
+.pageDesk {
+  min-width: 0;
+  position: relative;
+  background: #dce8ec;
+}
+.nowReading {
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  background: #ecf4f7;
+  font-size: 14px;
+}
+.nowReading small {
+  white-space: nowrap;
+}
+.pdfFrame {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  scrollbar-gutter: stable both-edges;
+  background: radial-gradient(#8ba3b343 0.8px, transparent 1px) 0 0/13px 13px;
+}
+.pdfPaper {
+  background: white;
+  box-shadow: 0 8px 25px #20364218;
+  margin: auto;
+  position: relative;
+}
+.pdfFrame[aria-busy="true"] .pdfPaper {
+  opacity: 0.5;
+}
+.pdfPaper canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdfWait {
+  position: absolute;
+  inset: 48% auto auto 50%;
+  translate: -50% -50%;
+  color: white;
+  background: var(--brand-accent);
+  padding: 10px;
+  clip-path: var(--key-cut);
+}
+.pdfText {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-size-adjust: none;
+  letter-spacing: normal;
+  --min-font-size: 1;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.pdfText .markedContent {
+  display: contents;
+}
+.pdfText :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  user-select: text;
+  cursor: text;
+  transform-origin: 0 0;
+  font-size: calc(
+    var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px)
+  );
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+    scale(calc(1 / var(--min-font-size)));
+}
+.pdfText ::selection {
+  color: transparent !important;
+  background: #58a5b75c;
+}
+.pageTools,
+.pageTools > div,
+.pageTools label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pageTools {
+  justify-content: space-between;
+  background: #f3f8fa;
+  padding: 12px 20px;
+  font: 14px var(--mono);
+  border-top: 1px solid #b8cbd4;
+}
+.pageTools label {
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.pageTools .liquidKey {
+  width: 42px;
+  height: 40px;
+  justify-content: center;
+}
+.pageTools button:disabled {
+  opacity: 0.4;
+}
+.pageTools input {
+  background: #dcebef;
+  text-align: center;
+  width: 50px;
+  padding: 7px 4px;
+  appearance: textfield;
+}
+.pageTools input::-webkit-inner-spin-button,
+.pageTools input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.zoomReset {
+  justify-content: center;
+  width: 47px;
+}
+@media (max-width: 850px) {
+  dialog.library {
+    height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+  .shelf {
+    display: flex;
+    flex-direction: column;
+  }
+  .shelfHead {
+    padding: 9px;
+    gap: 7px;
+  }
+  .shelfBrand {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .shelfHead .tocToggle {
+    display: inline-flex;
+  }
+  .bookRail,
+  .pageDesk {
+    flex: 1;
+  }
+  .shelf[data-index="false"] .bookRail,
+  .shelf[data-index="true"] .pageDesk {
+    display: none;
+  }
+  .bookPicker {
+    padding: 6px 23px 6px 8px;
+  }
+  .bookPicker span {
+    font-size: 14px;
+  }
+  .bookPicker svg {
+    right: 4px;
+  }
+  .originalPdf span {
+    display: none;
+  }
+  .pdfFrame {
+    padding: 6px;
+    scrollbar-gutter: auto;
+  }
+  .nowReading {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .pageTools {
+    padding: 9px 10px max(10px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  .pageTools > div {
+    gap: 5px;
+  }
+  .pageTools label span {
+    display: none;
+  }
+  .pageTools .liquidKey {
+    width: 36px;
+  }
+}
+@media (max-width: 370px) {
+  .pageTools {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .pageTools .liquidKey {
+    width: 32px;
+  }
+  .pageTools label,
+  .pageTools > div {
+    gap: 3px;
+  }
+  .pageTools input {
+    width: 38px;
+  }
+  .zoomReset {
+    width: 40px;
+  }
+  .shelfHead {
+    gap: 3px;
+    padding-inline: 5px;
+  }
+}
+.bookPicker .shortBookName {
+  display: none;
+}
+@media (max-width: 750px) {
+  .bookPicker .shortBookName {
+    display: block;
+  }
+  .bookPicker .fullBookName {
+    display: none;
+  }
+}

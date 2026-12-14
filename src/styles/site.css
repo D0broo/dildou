@@ -1,0 +1,198 @@
+@import "tailwindcss";
+:root {
+  font-synthesis: none;
+  --ink: #101216;
+  --line: #e3e8eb;
+  --muted: #59636e;
+  color: var(--ink);
+  font-family: var(--mono);
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: #fdfdfc;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  transition: 0.2s;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+button:disabled {
+  cursor: default;
+  color: #727e86;
+}
+button:hover:enabled,
+a:hover,
+summary:hover,
+.link {
+  color: var(--brand-accent);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.lucide {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.8;
+}
+.wrap {
+  width: min(1152px, 88%);
+  margin: auto;
+}
+small,
+.all,
+kbd {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+small {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+h1,
+h2 {
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  font-weight: 750;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 66px);
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 32px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+article h1 {
+  margin-top: 15px;
+}
+.heading {
+  margin: 44px 0 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.heading small,
+article > small {
+  color: #007cb2;
+  margin-bottom: 9px;
+}
+article p,
+figcaption {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #343d45;
+  margin: 15px 0;
+}
+article .formula {
+  overflow-x: auto;
+  font-size: 19px;
+  background: #f1f8fb;
+  padding: 1px 18px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.katex-display > .katex {
+  min-width: max-content;
+}
+.walk,
+.practice,
+figure {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 25px;
+  margin: 20px 0;
+  background: white;
+}
+figure svg {
+  max-height: 265px;
+  margin: auto;
+  width: 100%;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+input[type="range"] {
+  accent-color: #00a6e9;
+  flex: 1;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: #0079aa;
+  margin: 15px 0;
+}
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+.step,
+.result {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.hint {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+@media (max-width: 850px) {
+  .wrap {
+    width: 91%;
+  }
+  .reader {
+    display: block;
+    padding-top: 28px;
+  }
+  aside {
+    display: none;
+  }
+}
+@media (max-width: 670px) {
+  h2 {
+    font-size: 25px;
+  }
+  .walk,
+  .practice,
+  figure,
+  .inside {
+    padding: 15px;
+  }
+  article p,
+  figcaption {
+    font-size: 16px;
+  }
+  article .formula {
+    font-size: 16px;
+    padding: 1px 10px;
+  }
+  .heading {
+    margin-top: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

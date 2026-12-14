@@ -1,0 +1,383 @@
+:root {
+  --deep: linear-gradient(115deg, #203f60 0%, #132943 61%, #10233b);
+}
+button,
+summary,
+.cell {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:enabled:not(.pin, .cell, .piece, .zone),
+summary:active {
+  scale: 0.969;
+}
+button svg.lucide,
+summary svg.lucide {
+  transition: transform 0.32s cubic-bezier(0.16, 0.8, 0.21, 1);
+}
+button:enabled:hover .lucide-arrow-up-right {
+  transform: translate(2px, -2px);
+}
+button:enabled:hover .lucide-arrow-right {
+  transform: translateX(3px);
+}
+button:enabled:hover .lucide-arrow-left {
+  transform: translateX(-3px);
+}
+button:enabled:hover .lucide-rotate-ccw {
+  transform: rotate(-66deg);
+}
+button:enabled:hover .lucide-expand {
+  transform: scale(1.18);
+}
+button:enabled:hover .lucide-waypoints {
+  transform: rotate(24deg);
+}
+.primary,
+.contentsBtn,
+.frostAction,
+.dismiss,
+.shortcut,
+.navbtn.search,
+.lang,
+.reset,
+.mapLink,
+.spinTools button,
+.walkReset,
+.expandBio,
+.controls .hold,
+.reader .link,
+summary {
+  isolation: isolate;
+  position: relative;
+  border-radius: 0;
+}
+.primary,
+.reader .primary {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  gap: 22px;
+  justify-content: center;
+  line-height: 1.25;
+  padding: 16px 22px;
+  min-height: 49px;
+}
+:is(.entry, .sub, .piece strong):after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 -58%;
+  width: 48%;
+  background: linear-gradient(116deg, transparent 12%, #ffffff28, transparent 88%);
+}
+:is(.entry, .sub):enabled:hover:after,
+.piece[data-lit="true"] strong:after {
+  animation: glaze 0.68s ease-out;
+}
+@keyframes glaze {
+  to {
+    transform: translateX(385%);
+  }
+}
+:where(.entry, .sub, .piece strong) {
+  position: relative;
+  overflow: hidden;
+}
+.dock {
+  gap: 7px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  backdrop-filter: none;
+}
+.dock .mapLink,
+.dock .primary {
+  min-height: 56px;
+  border-radius: 0;
+  padding: 15px 23px;
+  gap: 18px;
+  font-size: 16px;
+}
+.dock .mapLink {
+  gap: 12px;
+}
+.dock .mapLink svg:first-child,
+.frostAction svg {
+  color: var(--brand-accent);
+}
+.atlasUi .reset {
+  position: absolute;
+  --notch: 8px;
+  bottom: calc(6svh + 8px);
+  padding: 11px 14px;
+  font-size: 11px;
+}
+.atlasUi .move,
+.spinTools span {
+  background: none;
+  backdrop-filter: none;
+  color: #25435f;
+  text-shadow: 0 0 9px #fff;
+}
+.atlasUi .move {
+  bottom: calc(6svh + 10px);
+  font-size: 11px;
+}
+.spinTools button,
+.walkReset {
+  width: 39px;
+  height: 39px;
+  justify-content: center;
+  padding: 0;
+  --notch: 7px;
+}
+.zone small,
+.piece small {
+  background: #f6fbffbf;
+  padding: 6px 10px;
+  --notch: 5px;
+  clip-path: var(--cut);
+  transition:
+    background 0.24s,
+    color 0.24s;
+}
+.zone .lead {
+  top: 13px;
+  left: 144px;
+}
+.zone1 .lead {
+  left: auto;
+  top: 13px;
+}
+.zone strong,
+.piece strong {
+  transition:
+    color 0.24s,
+    translate 0.32s;
+}
+.zone[data-lit="true"] small,
+.piece[data-lit="true"] small,
+.piece:enabled small {
+  color: #f3faff;
+  background: #153353;
+}
+.zone[data-lit="true"] small i {
+  background: var(--cyan);
+  box-shadow: 0 0 8px #16dafa;
+}
+.zone[data-lit="true"] strong {
+  translate: 4px 0;
+}
+.zone strong .lucide {
+  color: var(--brand-accent);
+}
+.piece:enabled strong::before {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  transform-origin: left;
+  scale: 0 1;
+  background: linear-gradient(
+    90deg,
+    var(--brand-accent),
+    var(--brand-light),
+    transparent
+  );
+  transition: scale 0.38s;
+}
+.piece[data-lit="true"] strong::before {
+  scale: 1 1;
+}
+.controls .hold {
+  width: 48px;
+  height: 48px;
+}
+.controls .switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.graph .cell .caption {
+  padding: 7px 12px;
+  transition: color 0.24s;
+}
+.graph .cell .caption:before {
+  background: #ffffffe6;
+}
+.graph .cell .caption small {
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.graph .cell[data-active="true"] .caption small:before {
+  background: var(--brand-accent);
+  margin-right: 0;
+  box-shadow: 0 0 9px var(--brand-light);
+}
+.graph .cell .caption:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 56%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand-light),
+    transparent
+  );
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 0.39s;
+}
+.graph .cell[data-active="true"] .caption:after {
+  transform: translateX(-50%);
+}
+.mapList.wrap {
+  max-width: 1030px;
+}
+.mapList.wrap button {
+  color: var(--brand-ink);
+  gap: 22px;
+  min-height: 73px;
+  padding: 14px 18px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  letter-spacing: -0.025em;
+}
+.mapList.wrap button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.mapList button small {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 45px;
+  height: 40px;
+  color: var(--brand-accent);
+  clip-path: var(--cut);
+  background: var(--brand-mist);
+}
+.mapList.wrap button:is(:hover, :focus-visible) {
+  padding-left: 28px;
+  background: var(--brand-accent);
+  color: white;
+}
+.mapList button:is(:hover, :focus-visible) small {
+  background: var(--brand-ink);
+  color: white;
+}
+.mapList button > svg {
+  width: 22px;
+  height: 22px;
+}
+.expandBio,
+.reader .link {
+  font-size: 13px;
+  font-weight: 660;
+  padding: 11px 15px;
+  gap: 10px;
+}
+.reader .link {
+  background: #e3f2ff;
+}
+.reader summary {
+  background: #e4f0fcc4;
+  padding: 11px 15px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 655;
+  letter-spacing: -0.01em;
+  --notch: 8px;
+  color: #124768;
+}
+.reader summary svg {
+  width: 16px;
+  color: var(--brand-accent);
+}
+.reader details[open] summary,
+.reader summary:hover {
+  background: #d1ecff;
+  color: #064473;
+}
+.reader .walkReset {
+  width: 48px;
+  height: 48px;
+}
+.reader input[type="range"] {
+  cursor: pointer;
+  accent-color: var(--brand-accent);
+}
+@media (max-width: 960px) {
+  .atlasUi .reset,
+  .atlasUi .move {
+    font-size: 0;
+    gap: 0;
+  }
+  .zone .lead {
+    left: 139px;
+  }
+  .zone1 .lead {
+    left: auto;
+  }
+}
+@media (max-width: 740px) {
+  .zone small,
+  .piece small {
+    font-size: 9px;
+    letter-spacing: 0.045em;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .piece small svg {
+    width: 12px;
+    height: 12px;
+  }
+  .dock .mapLink,
+  .dock .primary {
+    font-size: 14px;
+    min-height: 48px;
+    padding: 12px 15px;
+    gap: 9px;
+  }
+
+  .controls .switch button {
+    padding: 8px 13px;
+  }
+  .graph .controls .hold {
+    width: 46px;
+    height: 46px;
+  }
+  .mapList.wrap button {
+    font-size: 16px;
+    gap: 13px;
+    padding: 11px 6px;
+    line-height: 1.25;
+  }
+  .mapList button small {
+    width: 33px;
+    height: 32px;
+  }
+  .mapList.wrap button:is(:hover, :focus-visible) {
+    padding-left: 10px;
+  }
+  .reader .primary {
+    font-size: 14px;
+    padding: 14px 18px;
+    gap: 13px;
+  }
+  .reader summary {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .dock .mapLink,
+  .dock .primary {
+    font-size: 13px;
+    padding: 12px;
+    gap: 7px;
+  }
+}

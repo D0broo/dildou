@@ -1,0 +1,502 @@
+dialog.surface {
+  outline: none;
+  width: min(94vw, 1420px);
+  height: min(92dvh, 914px);
+  max-height: none;
+  overflow: hidden;
+  border: 1px solid #f9fdff;
+  background: #f9fcff;
+  color: #18384f;
+}
+.surface::backdrop {
+  background: #112a4570;
+}
+.quadLab {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 432px);
+  grid-template-rows: auto minmax(0, 1fr);
+  font: 400 15px/1.35 var(--mono);
+  --rule: #5d86a532;
+}
+.quadHead {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--rule);
+  background: #fcfdff;
+}
+.quadHead > .lucide {
+  width: 26px;
+  height: 26px;
+  color: var(--brand-accent);
+}
+.quadHead h2 {
+  margin: 0 auto 0 0;
+  font-size: clamp(18px, 1.6vw, 25px);
+  text-wrap: balance;
+  line-height: 1.27;
+  color: var(--ink);
+}
+.quadLab .liquidKey {
+  touch-action: manipulation;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  flex: none;
+  min-width: 38px;
+  height: 40px;
+  font-size: 13px;
+  --key-pad: 0;
+}
+.quadLab .dismiss {
+  position: relative;
+  inset: auto;
+  width: 40px;
+}
+.quadLang {
+  display: flex;
+  gap: 4px;
+}
+.quadStage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 47%, #ffffffa6 10%, transparent 72%),
+    radial-gradient(#8eaabe46 0.9px, transparent 1.2px) center / 18px 18px,
+    linear-gradient(150deg, #e8f4ff, #f1f6fa 58%, #d7e6f4);
+}
+.quadTitle {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 12px;
+  margin: clamp(14px, 3dvh, 32px) 12px 0;
+  color: #0d4667;
+  font-size: clamp(18px, 1.65vw, 26px);
+  text-align: center;
+  text-wrap: balance;
+}
+.quadTitle select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+}
+.quadTitle:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.quadPlot {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+}
+.quadCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.quadCanvas:focus-visible {
+  outline: 2px dotted #316780;
+  outline-offset: -3px;
+}
+.quadCanvas:active {
+  cursor: grabbing;
+}
+.viewTools {
+  position: absolute;
+  right: clamp(12px, 1.5vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 5px;
+}
+.viewTools button:nth-child(4) {
+  margin-top: 11px;
+}
+.quadHint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: #3f5f7c;
+  font-size: 12px;
+}
+.quadHint svg {
+  width: 16px;
+  height: 16px;
+}
+.quadTypes {
+  display: flex;
+  gap: clamp(5px, 0.65vw, 10px);
+  padding-bottom: clamp(16px, 3dvh, 28px);
+}
+.quadTypes .liquidKey {
+  width: clamp(45px, 4vw, 60px);
+  height: clamp(46px, 4.3vw, 62px);
+}
+.quadTypes button svg:not(.liquidSkin) {
+  width: 58%;
+  height: auto;
+}
+.quadControls {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--rule);
+  background: linear-gradient(160deg, white 32%, #f7fbfe);
+  padding: clamp(16px, 2.35dvh, 28px) clamp(18px, 2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6dvh, 19px);
+}
+.quadControls > * {
+  flex: none;
+}
+.quadControlHead,
+.quadExamples,
+.quadToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quadControlHead strong {
+  font-size: 17px;
+  font-weight: 400;
+}
+.quadControlHead .liquidKey {
+  padding-inline: 11px;
+  height: 35px;
+  font-size: 12px;
+  gap: 6px;
+}
+.quadControlHead svg.lucide {
+  width: 14px;
+}
+.quadFormula {
+  font-size: clamp(17px, 1.45vw, 21px);
+  overflow-x: auto;
+  padding: 12px 0;
+  background: #ebf4fa;
+  color: #1b334c;
+  border-inline-start: 3px solid var(--brand-accent);
+}
+.quadFormula .katex-display {
+  margin: 0;
+}
+.quadSlider {
+  display: grid;
+  grid-template-columns: 21px 1fr 69px;
+  align-items: center;
+  gap: 13px;
+  min-height: clamp(44px, 6.4dvh, 58px);
+  --tint: #116fa0;
+}
+.quadSlider[data-variable="b"] {
+  --tint: #237e79;
+}
+.quadSlider[data-variable="c"] {
+  --tint: #765698;
+}
+.quadSlider[data-variable="h"] {
+  --tint: #ae571c;
+}
+.quadSlider label {
+  display: block;
+  text-align: center;
+  font:
+    italic 25px/1 KaTeX_Math,
+    serif;
+  color: var(--tint);
+}
+.quadSlider input[type="range"] {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  cursor: pointer;
+  background: linear-gradient(var(--tint), var(--tint)) no-repeat #d9e4ee;
+  background-clip: content-box;
+  background-origin: content-box;
+  padding: 14px 0;
+  box-sizing: border-box;
+  margin: 0;
+}
+.quadSlider input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--tint);
+  width: 17px;
+  height: 19px;
+  border: 2px solid white;
+  box-shadow: 0 2px 7px #22375450;
+  border-radius: 3px;
+}
+.quadSlider input[type="range"]::-moz-range-thumb {
+  background: var(--tint);
+  width: 14px;
+  height: 16px;
+  border: 2px solid white;
+  border-radius: 3px;
+}
+.quadSlider input:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.quadSlider input[type="number"] {
+  font: inherit;
+  color: var(--tint);
+  text-align: center;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d4e1eb;
+  padding: 7px 1px 7px 5px;
+  background: #f6fafc;
+  border-radius: 3px;
+}
+.quadCross {
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(12px, 2.5dvh, 25px);
+}
+.quadToggle {
+  width: 100%;
+  padding-block: 4px;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.quadToggle svg {
+  color: #ba671d;
+}
+.quadToggle i {
+  width: 35px;
+  height: 20px;
+  position: relative;
+  background: #d1dce7;
+  margin-left: auto;
+  border-radius: 3px;
+}
+.quadToggle i:after {
+  content: "";
+  position: absolute;
+  background: white;
+  width: 14px;
+  height: 14px;
+  left: 3px;
+  top: 3px;
+  transition: translate 0.2s;
+}
+.quadToggle[aria-checked="true"] i {
+  background: var(--brand-accent);
+}
+.quadToggle[aria-checked="true"] i:after {
+  translate: 15px 0;
+}
+.sliceReadout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 11px 14px;
+  background: #fff5e4;
+  border-left: 3px solid #f09a3b;
+  color: #843f11;
+}
+.sliceReadout svg {
+  width: 62px;
+  color: #cd7025;
+  flex: none;
+}
+.sliceReadout strong {
+  display: block;
+  font-weight: 400;
+  font-size: 16px;
+}
+.sliceReadout span {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.quadExamples {
+  margin-top: auto;
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(12px, 2.5dvh, 23px);
+}
+.quadObservation {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #39556c;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.quadExamples span {
+  margin-right: auto;
+  font-size: 14px;
+}
+.quadExamples .liquidKey {
+  width: 42px;
+}
+@media (min-width: 851px) and (max-height: 870px) {
+  dialog.surface {
+    height: 96dvh;
+  }
+  .quadHead {
+    padding: 9px 18px;
+  }
+  .quadControls {
+    gap: 10px;
+    padding-block: 16px;
+  }
+  .quadSlider {
+    min-height: 44px;
+  }
+  .quadCross,
+  .quadExamples {
+    padding-top: 11px;
+  }
+  .sliceReadout {
+    padding-block: 6px;
+  }
+  .quadTitle {
+    margin-top: 14px;
+  }
+  .quadTypes {
+    padding-bottom: 14px;
+  }
+}
+@media (max-width: 850px) {
+  dialog.surface {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .quadLab {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 44dvh) minmax(0, 1fr);
+  }
+  .quadHead {
+    padding: 9px 12px;
+    gap: 9px;
+  }
+  .quadHead h2 {
+    font-size: clamp(14px, 3.6vw, 19px);
+  }
+  .quadHead > .lucide,
+  .quadHint {
+    display: none;
+  }
+  .quadControls {
+    padding: 14px clamp(16px, 5vw, 36px) 25px;
+    gap: 10px;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .quadControlHead strong {
+    font-size: 16px;
+  }
+  .quadLang .liquidKey,
+  .quadHead .dismiss {
+    min-width: 31px;
+    width: 34px;
+    font-size: 11px;
+    height: 36px;
+  }
+  .quadTitle {
+    font-size: clamp(15px, 4vw, 20px);
+    gap: 5px;
+    margin: 10px 8px 0;
+  }
+  .quadPlot {
+    width: 100%;
+  }
+  .viewTools {
+    right: 9px;
+    gap: 3px;
+  }
+  .viewTools .liquidKey {
+    height: 33px;
+    min-width: 34px;
+  }
+  .viewTools .lucide {
+    width: 16px;
+  }
+  .quadTypes {
+    padding: 0 0 10px;
+    gap: 4px;
+  }
+  .quadTypes .liquidKey {
+    min-width: 0;
+    width: clamp(36px, 11.8vw, 52px);
+    height: clamp(36px, 12vw, 52px);
+  }
+  .quadFormula {
+    padding: 9px 0;
+  }
+  .quadCross,
+  .quadExamples {
+    padding-top: 11px;
+  }
+  .quadToggle {
+    margin-bottom: 0;
+  }
+  .quadSlider {
+    min-height: 44px;
+  }
+  .sliceReadout {
+    padding: 6px 12px;
+  }
+}
+@media (max-width: 850px) and (max-height: 490px) {
+  .quadLab {
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 41vw);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .quadHead {
+    padding-block: 4px;
+  }
+  .quadTitle {
+    font-size: 14px;
+  }
+  .quadTypes .liquidKey {
+    width: 32px;
+    height: 32px;
+  }
+  .quadControls {
+    padding: 10px 14px 20px;
+  }
+  .quadFormula {
+    font-size: 14px;
+  }
+  .quadSlider {
+    grid-template-columns: 18px 1fr 60px;
+    gap: 8px;
+  }
+}
+@media (max-height: 620px) {
+  .viewTools .liquidKey {
+    min-width: 30px;
+    height: 29px;
+  }
+  .viewTools button:nth-child(4) {
+    margin-top: 2px;
+  }
+  .quadSlider input[type="number"] {
+    font-size: 16px;
+  }
+}

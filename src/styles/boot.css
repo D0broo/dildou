@@ -1,0 +1,112 @@
+:root {
+  --mono: "Minecraft Rus", "NeuroMath UA", monospace;
+  --brand-ink: #253746;
+  --brand-accent: #356776;
+  --brand-light: #578997;
+  --brand-mist: color-mix(in srgb, var(--brand-accent) 10%, white);
+  --focus: #334753;
+}
+@font-face {
+  font-family: "Minecraft Rus";
+  src:
+    url("/Minecraft.woff2") format("woff2"),
+    url("/Minecraft.woff") format("woff");
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "NeuroMath UA";
+  src: url("/NeuroMath-UA.woff") format("woff");
+  font-display: swap;
+  font-weight: 100 900;
+}
+
+#boot {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    white 18%,
+    #f1f9ff 65%,
+    #dceafb
+  );
+  display: grid;
+  place-items: center;
+  color: #14283e;
+  font: 400 16px/1.18 var(--mono);
+  transition: opacity 0.25s ease-out;
+}
+#boot:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #297cad33 1px, transparent 1.35px)
+    center/24px 24px;
+  mask-image: radial-gradient(ellipse closest-side, #0009, transparent);
+}
+#boot .circuit {
+  position: relative;
+  display: grid;
+  gap: clamp(10px, 3.5vh, 35px);
+  justify-items: center;
+  transition: transform 0.35s ease-in;
+}
+#boot .wordmark {
+  font-size: clamp(24px, 2.3vw, 36px);
+  color: var(--brand-ink);
+}
+#boot .wordmark span {
+  color: var(--brand-accent);
+}
+#boot canvas {
+  display: block;
+  width: min(98vw, 760px, 142svh);
+  height: auto;
+}
+#boot .bootStatus {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-transform: uppercase;
+  font-size: clamp(13px, 1.15vw, 17px);
+  letter-spacing: 0.07em;
+}
+#boot b {
+  font-weight: 400;
+  color: var(--brand-accent);
+  width: 4ch;
+}
+#boot .bootStatus:before {
+  content: "";
+  height: 8px;
+  width: 8px;
+  background: var(--brand-light);
+}
+#boot.done {
+  opacity: 0;
+  pointer-events: none;
+}
+#boot.done .circuit {
+  transform: scale(1.09);
+}
+#boot button {
+  padding: 14px 18px;
+  color: white;
+  background: var(--brand-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #boot,
+  #boot .circuit {
+    transition: none;
+  }
+}
+[data-theme="night"] #boot {
+  background: radial-gradient(ellipse at center, #103455, #061425 64%, #020917);
+  --brand-ink: #e3f6ff;
+  --brand-accent: #6de4ee;
+  color: #d4eeff;
+}
+[data-theme="night"] #boot canvas {
+  filter: brightness(1.42) drop-shadow(0 0 8px #189dd166);
+}

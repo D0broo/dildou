@@ -1,0 +1,968 @@
+.reading {
+  isolation: isolate;
+}
+.reading .sky {
+  mask-image: linear-gradient(#0009, transparent 82%);
+}
+.reading .paper {
+  background: none;
+}
+.reader article p {
+  color: #24374d;
+  line-height: 1.72;
+}
+.reader article .formula {
+  background: #eaf1f9;
+  border-radius: 0;
+  border-inline-start: 3px solid #6382a8;
+  padding: 8px 17px;
+  font-size: 20px;
+}
+.reader .practice,
+.reader .walk,
+.reader figure {
+  padding: 26px;
+  background: #eef3f9;
+  border: 1px solid #cad8e8;
+  border-radius: 0;
+}
+.reader .walk {
+  background: #dfe9f4;
+}
+.reader .walk .formula,
+.reader .practice .formula,
+.reader figure .formula {
+  background: #ffffffc7;
+  border: 0;
+}
+.walkHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.segments {
+  display: flex;
+  gap: 4px;
+}
+.segments i {
+  width: 12px;
+  height: 12px;
+  background: #adc1d6;
+}
+.segments i[data-on="true"] {
+  background: #254c77;
+}
+.walk .step,
+.walk .hint,
+.walk .result {
+  position: relative;
+}
+.walk .hint {
+  background: #f7faffbd;
+  padding: 18px;
+  font-size: 16px;
+  align-items: flex-start;
+}
+.walk .hint svg {
+  margin-top: 5px;
+}
+.reader article .result .formula {
+  background: #1c354f;
+  color: #fff;
+}
+.reader summary,
+.reader .link {
+  color: #195887;
+}
+.reader details[open] > *:not(summary) {
+  animation: revealCopy 0.35s ease-out;
+}
+@keyframes revealCopy {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.sheet:focus {
+  outline: none;
+}
+.reading .graphTop,
+.reading .caption {
+  visibility: hidden;
+}
+.reading .paper {
+  height: var(--graph-height);
+}
+.reading .sky {
+  opacity: 0;
+  pointer-events: none;
+}
+.reader.wrap {
+  width: 90%;
+  max-width: 1440px;
+}
+.reader.wrap {
+  display: block;
+  height: 100%;
+  padding: clamp(16px, 3.6dvh, 46px) 0 clamp(12px, 2.5dvh, 28px);
+}
+.reader article {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.reader .workspace {
+  flex: 1;
+  min-height: 0;
+}
+.reader[data-open="false"] .workspace {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  margin-inline: -8px;
+}
+.lessonTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.lessonTitle small,
+.pin small,
+.heading small {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #385371;
+}
+.lessonTitle h1 {
+  font-size: clamp(30px, 3.5vw, 56px);
+  margin: 7px 0;
+  letter-spacing: -0.057em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.workspace {
+  margin-top: 18px;
+}
+.model {
+  position: relative;
+  aspect-ratio: 1170/428;
+  margin: auto;
+  width: min(100%, 145svh);
+  isolation: isolate;
+}
+.model:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  mask-image: radial-gradient(ellipse, black, transparent 79%);
+  background: radial-gradient(#536a8750 1px, transparent 1.4px) center/16px 16px;
+}
+.specimen {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.anatomy {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  filter: drop-shadow(0 14px 10px #28395026);
+}
+.pin {
+  position: absolute;
+  z-index: 2;
+  display: block;
+}
+.pin:before,
+.pin:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: #28476b;
+}
+.pin:before {
+  height: var(--reach);
+  width: 1px;
+  left: calc(var(--anchor) + 3px);
+  top: 100%;
+}
+.pin:after {
+  height: 7px;
+  width: 7px;
+  left: var(--anchor);
+  top: calc(100% + var(--reach));
+  box-shadow: 0 0 0 4px #f8fdff94;
+}
+.pin:hover:after,
+.pin[aria-pressed="true"]:after {
+  background: #00ddff;
+  box-shadow: 0 0 12px 4px #27bdffb0;
+}
+.pin0 {
+  top: 0;
+  left: 0;
+  --anchor: 46%;
+  --reach: min(4.2vw, 56px);
+}
+.pin1 {
+  left: 20%;
+  bottom: 0;
+  --anchor: 15%;
+  --reach: min(6vw, 86px);
+}
+.pin2 {
+  top: 6%;
+  left: 47%;
+  --anchor: 52%;
+  --reach: min(5.3vw, 76px);
+}
+.pin3 {
+  right: 2%;
+  bottom: 0;
+  --anchor: 51%;
+  --reach: min(6vw, 70px);
+}
+.pin1:before,
+.pin3:before {
+  top: auto;
+  bottom: 100%;
+}
+.pin1:after,
+.pin3:after {
+  top: auto;
+  bottom: calc(100% + var(--reach));
+}
+.invitation {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  font: 500 12px var(--mono);
+  margin-top: 24px;
+  color: #203c56;
+}
+.invitation span {
+  width: 6px;
+  height: 6px;
+  background: #436789;
+}
+.reader[data-open="true"] .workspace {
+  display: grid;
+  grid-template-columns: minmax(255px, 34%) minmax(0, 1fr);
+  gap: 4%;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+.reader[data-open="true"] .lessonTitle h1 {
+  font-size: clamp(26px, 2.6vw, 43px);
+}
+.reader[data-open="true"] .bio {
+  position: relative;
+  min-height: 0;
+}
+.study {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 22px;
+  position: relative;
+  background: #ffffffed;
+
+  padding: clamp(22px, 4vw, 60px);
+  box-shadow: 0 15px 64px #243d6212;
+}
+.study .heading {
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+}
+.study h2 {
+  font-size: clamp(24px, 2.5vw, 38px);
+  margin-top: 8px;
+}
+.study .advance {
+  margin-top: 20px;
+}
+.expandBio {
+  background: #ffffff9e;
+}
+.reader[data-open="true"] .model {
+  width: 100%;
+  height: var(--length);
+  --length: clamp(325px, 100cqh - 65px, 710px);
+  aspect-ratio: auto;
+}
+.reader[data-open="true"] .anatomy {
+  transform: translate(-50%, -50%) rotate(90deg);
+  width: var(--length);
+  height: auto;
+}
+
+.reader[data-open="true"] .pin0 {
+  top: 2%;
+  left: 0;
+}
+.reader[data-open="true"] .pin1 {
+  top: 21%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+}
+.reader[data-open="true"] .pin2 {
+  top: 48%;
+  left: 0;
+}
+.reader[data-open="true"] .pin3 {
+  bottom: 7%;
+  right: 0;
+}
+.reader[data-open="true"] .pin:before,
+.reader[data-open="true"] .pin:after {
+  display: none;
+}
+@media (max-width: 960px) {
+  .lessonTitle {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .reader[data-open="true"] .workspace {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 1fr;
+  }
+  .reader[data-open="true"] .bio {
+    position: relative;
+    top: auto;
+  }
+  .reader[data-open="true"] .model {
+    display: grid;
+    height: auto;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin: 8px 0 15px;
+  }
+  .reader[data-open="true"] .specimen {
+    display: none;
+  }
+  .reader[data-open="true"] .pin {
+    position: static;
+    width: auto;
+  }
+  .study {
+    padding: 24px;
+  }
+}
+@media (max-width: 740px) {
+  .reader.wrap {
+    padding-top: 22px;
+    width: 92%;
+  }
+
+  .lessonTitle h1 {
+    font-size: clamp(21px, 5.7vw, 32px);
+  }
+  .model {
+    height: clamp(475px, 100svh - 292px, 760px);
+    aspect-ratio: auto;
+  }
+  .anatomy {
+    transform: translate(-50%, -50%) rotate(90deg);
+    width: clamp(475px, 100svh - 292px, 760px);
+    height: auto;
+  }
+
+  .pin0 {
+    top: 2%;
+    left: 0;
+  }
+  .pin1 {
+    top: 23%;
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+  .pin2 {
+    top: 50%;
+    left: 0;
+  }
+  .pin3 {
+    right: 0;
+    bottom: 6%;
+  }
+  .pin:before,
+  .pin:after {
+    display: none;
+  }
+  .reader .walk,
+  .reader .practice,
+  .reader figure {
+    margin-inline: -10px;
+    padding: 12px;
+  }
+  .reader article .formula {
+    font-size: 16px;
+    padding: 4px 8px;
+  }
+  .reader .hint {
+    padding: 10px;
+  }
+  .reader .walk small,
+  .reader .practice small {
+    font-size: 10px;
+  }
+  .segments i {
+    width: 7px;
+    height: 7px;
+  }
+  .invitation {
+    font-size: 11px;
+    margin-top: 6px;
+    gap: 7px;
+  }
+  .study {
+    padding: 21px;
+  }
+}
+.study,
+.bio,
+.workspace,
+.reader article {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .reader[data-open="true"] .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .reader[data-open="true"] .model {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.study .heading small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.study .heading small:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #14bdea;
+  box-shadow: 0 0 11px #12c5ff99;
+}
+
+.lessonTitle h1 {
+  font-weight: 730;
+}
+.lessonTitle > div:first-child {
+  min-width: 0;
+}
+.reader .showSurface {
+  flex: none;
+  --key-pad: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  gap: 10px;
+  justify-content: center;
+}
+.reader .lessonTitle .showSurface {
+  margin-left: auto;
+  --key-pad: 10px;
+  padding-top: 10px;
+  font-size: 14px;
+}
+.reader .walk .showSurface {
+  margin-bottom: 8px;
+}
+@media (max-width: 1200px) {
+  .lessonTitle:has(.showSurface) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+  }
+  .lessonTitle:has(.showSurface) > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .lessonTitle .showSurface {
+    grid-area: 2 / 2;
+  }
+  .lessonTitle:has(.showSurface) .chapterNav {
+    width: auto;
+    justify-self: start;
+  }
+}
+@media (max-width: 500px) {
+  .reader .lessonTitle .showSurface {
+    font-size: 12px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .lessonTitle:has(.showSurface) .chapterNav button {
+    min-width: 0;
+    width: clamp(28px, 9vw, 40px);
+    flex: none;
+  }
+}
+.chapterNav {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 5px;
+  background: linear-gradient(115deg, #eef6ffcc, #d6e8f687);
+  box-shadow: inset 0 0 0 1px #7ca8cb38;
+  clip-path: var(--cut);
+  flex: none;
+}
+.chapterNav button {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+  min-width: 36px;
+  height: 37px;
+  clip-path: var(--cut);
+  --notch: 7px;
+  font: 500 12px var(--mono);
+  color: #395777;
+}
+.chapterNav button:first-child,
+.chapterNav button:last-child {
+  width: 39px;
+  background: #ffffffca;
+}
+.chapterNav button:disabled {
+  opacity: 0.41;
+}
+.reader .workspace {
+  margin-top: clamp(28px, 4vh, 55px);
+}
+.reader .pin {
+  --notch: 13px;
+  color: #102942;
+  padding: 0;
+  filter: drop-shadow(0 8px 11px #20323e0c);
+}
+.pinFace {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  gap: 13px;
+  clip-path: var(--cut);
+  padding: 10px 17px 10px 11px;
+  min-height: 74px;
+  min-width: 196px;
+
+  transition: transform 0.4s cubic-bezier(0.16, 0.78, 0.22, 1.12);
+}
+.pinText {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.pinText small {
+  display: flex;
+  gap: 7px;
+  line-height: 1;
+  font: 500 10px var(--mono);
+  color: #47617b;
+  letter-spacing: 0.07em;
+}
+.pinText small b {
+  color: #0075b5;
+  font-weight: 500;
+}
+.pinText strong {
+  font-size: clamp(14px, 1.15vw, 18px);
+  letter-spacing: -0.034em;
+  line-height: 1.12;
+  font-weight: 730;
+}
+.pinStamp {
+  width: 43px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #20547f;
+  background: #dcecfaaa;
+  clip-path: var(--cut);
+  --notch: 7px;
+}
+.structureIcon {
+  width: 28px;
+  height: 28px;
+  transition: transform 0.3s;
+}
+.structureIcon rect:nth-child(4n + 1) {
+  fill: #0aa0d8;
+}
+.pinFace > .lucide {
+  align-self: flex-start;
+  color: #43759d;
+  width: 16px;
+  height: 16px;
+  margin: 4px 0 0 5px;
+}
+.pin:is(:hover, :focus-visible) .structureIcon {
+  transform: scale(1.12);
+}
+.reader .pin:before {
+  background: linear-gradient(#7999bb, #125e90);
+}
+.reader .pin:after {
+  background: var(--brand-accent);
+  box-shadow: 0 0 0 3px white;
+  transition: box-shadow 0.3s;
+}
+.reader .pin:hover:after {
+  background: var(--brand-light);
+  box-shadow:
+    0 0 0 3px white,
+    0 0 10px 5px color-mix(in srgb, var(--brand-light) 30%, transparent);
+}
+.reader .invitation {
+  font-size: 11px;
+  color: #54677e;
+}
+.reader .invitation span {
+  width: 4px;
+  height: 4px;
+  background: #23a6df;
+  box-shadow: 6px 0 0 #84b9df;
+}
+.reader[data-open="true"] .pinFace {
+  min-width: 0;
+  min-height: 58px;
+  gap: 9px;
+  padding: 9px 12px;
+  --notch: 10px;
+}
+.reader[data-open="true"] .pinText strong {
+  font-size: 13px;
+}
+.reader[data-open="true"] .pinText small {
+  font-size: 9px;
+}
+.reader[data-open="true"] .pinStamp {
+  width: 33px;
+  height: 35px;
+}
+.reader[data-open="true"] .structureIcon {
+  width: 23px;
+  height: 23px;
+}
+.reader[data-open="true"] .pinFace > .lucide {
+  display: none;
+}
+.reader[data-open="true"] .expandBio {
+  margin-bottom: 6px;
+}
+.reader[data-open="true"] .workspace {
+  margin-top: 23px;
+}
+@media (min-width: 961px) and (max-width: 1190px) {
+  .reader[data-open="true"] .pinStamp {
+    display: none;
+  }
+  .reader[data-open="true"] .pinText strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 960px) {
+  .reader .workspace {
+    margin-top: 19px;
+  }
+  .chapterNav {
+    gap: 2px;
+  }
+  .chapterNav button {
+    min-width: 32px;
+    height: 32px;
+  }
+  .pinFace,
+  .reader[data-open="true"] .pinFace {
+    gap: 8px;
+    padding: 8px 12px 8px 9px;
+    min-height: 56px;
+    min-width: 0;
+    --notch: 9px;
+  }
+  .pinFace > .lucide {
+    display: none;
+  }
+  .pinText strong,
+  .reader[data-open="true"] .pinText strong {
+    font-size: 15px;
+  }
+  .pinStamp,
+  .reader[data-open="true"] .pinStamp {
+    width: 32px;
+    height: 34px;
+  }
+  .structureIcon,
+  .reader[data-open="true"] .structureIcon {
+    width: 22px;
+    height: 22px;
+  }
+  .pinText small {
+    font-size: 9px;
+  }
+  .reader[data-open="true"] .pin {
+    text-align: left;
+  }
+  .reader[data-open="true"] .pinFace {
+    width: 100%;
+  }
+}
+@media (max-width: 740px) {
+  .reader .lessonTitle {
+    gap: 5px;
+  }
+  .chapterNav {
+    justify-content: space-between;
+    width: min(100%, 365px);
+  }
+  .chapterNav button {
+    min-width: 0;
+    flex: 1;
+    font-size: 12px;
+    height: 36px;
+  }
+  .pinFace,
+  .reader[data-open="true"] .pinFace {
+    padding: 8px;
+    gap: 7px;
+    min-height: 56px;
+  }
+  .pinText small,
+  .reader[data-open="true"] .pinText small {
+    font-size: 9px;
+    gap: 5px;
+  }
+  .pinText strong,
+  .reader[data-open="true"] .pinText strong {
+    font-size: 14px;
+  }
+  .reader[data-open="false"] .pin {
+    max-width: 56%;
+  }
+  .reader[data-open="false"] .pin1 {
+    right: 0;
+  }
+  .reader .invitation {
+    font-size: 10px;
+    gap: 12px;
+  }
+  .reader[data-open="false"] .workspace {
+    container-type: size;
+    --diagram-height: clamp(378px, 100cqh - 48px, 757px);
+  }
+  .reader[data-open="false"] .model {
+    height: var(--diagram-height);
+  }
+  .reader[data-open="false"] .anatomy {
+    width: var(--diagram-height);
+  }
+  .reader[data-open="true"] .model {
+    height: auto;
+  }
+}
+@media (max-width: 410px) {
+  .reader[data-open="false"] .pinStamp {
+    width: 25px;
+    height: 30px;
+  }
+  .reader[data-open="false"] .structureIcon {
+    width: 20px;
+    height: 20px;
+  }
+  .pinText strong,
+  .reader[data-open="true"] .pinText strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .reader .pin .pinStamp {
+    display: none;
+  }
+}
+@media (min-width: 961px) {
+  .reader[data-open="true"] .bio {
+    container-type: size;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    margin: -6px;
+  }
+}
+@media (max-width: 960px) {
+  .reader[data-open="true"] .model {
+    margin: 4px 0 8px;
+  }
+  .reader[data-open="true"] .workspace {
+    margin-top: 12px;
+  }
+  .reader[data-open="true"] .expandBio {
+    margin: 0;
+  }
+}
+@media (max-width: 960px) and (max-height: 710px) {
+  .reader[data-open="true"] .workspace {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-inline: 5px;
+    margin-inline: -5px;
+  }
+  .reader[data-open="true"] .study {
+    overflow: visible;
+  }
+}
+@media (max-height: 510px) {
+  .reader.wrap {
+    padding-block: 7px;
+  }
+  .reader .lessonTitle h1 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .reader .lessonTitle small {
+    display: none;
+  }
+  .reader .workspace,
+  .reader[data-open="true"] .workspace {
+    margin-top: 8px;
+  }
+}
+.reader .concept p:first-child {
+  margin-top: 0;
+}
+.reader .concept p {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.reader .caution {
+  border-left: 3px solid var(--brand-accent);
+  background: linear-gradient(110deg, #e3eff1, #f6f9fa);
+  padding: 17px 20px;
+  margin-block: 22px;
+}
+.reader .caution small,
+.exampleTabs small {
+  color: var(--brand-accent);
+  text-transform: uppercase;
+  gap: 9px;
+  line-height: 1.4;
+}
+.reader .caution p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.exampleTabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.exampleTabs small {
+  margin-right: auto;
+}
+.exampleTabs button {
+  width: 46px;
+  height: 42px;
+  justify-content: center;
+  font-size: 15px;
+}
+.reader .practice > small {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.reader .practice details summary {
+  margin-bottom: 0;
+}
+.reader .practice details[open] summary {
+  margin-bottom: 12px;
+}
+.reader .study .practice,
+.reader .study .walk,
+.reader .study .caution,
+.reader .study section {
+  min-width: 0;
+  max-width: 100%;
+}
+.reader .study .practice .formula,
+.reader .study .walk .formula {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 500px) {
+  .reader .walkHead {
+    flex-wrap: wrap;
+  }
+  .exampleTabs button {
+    width: 40px;
+  }
+  .reader .caution {
+    padding: 13px;
+  }
+  .reader .study .readingLink {
+    grid-template-columns: 16px minmax(0, 1fr) auto 16px;
+    overflow-wrap: anywhere;
+  }
+  .reader .study .readingLinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .lessonTitle:has(.showSurface) > div:first-child {
+    display: contents;
+  }
+  .lessonTitle:has(.showSurface) small {
+    grid-area: 1 / 1;
+    line-height: 1.6;
+    min-width: 0;
+  }
+  .reader .lessonTitle .showSurface {
+    grid-area: 1 / 2;
+  }
+  .lessonTitle:has(.showSurface) h1 {
+    grid-area: 2 / 1 / 3 / -1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .lessonTitle:has(.showSurface) .chapterNav {
+    grid-area: 3 / 1 / 4 / -1;
+    min-width: 0;
+    width: min(100%, 390px);
+    gap: 2px;
+  }
+  .lessonTitle:has(.showSurface) .chapterNav button {
+    flex: 1 1 0;
+    max-width: 45px;
+    min-width: 0;
+    width: auto;
+  }
+  .lessonTitle:has(.showSurface) .chapterNav:not(:has(button:nth-child(7))) {
+    width: auto;
+  }
+  .lessonTitle:has(.showSurface)
+    .chapterNav:not(:has(button:nth-child(7)))
+    button {
+    flex: none;
+    width: 41px;
+  }
+}

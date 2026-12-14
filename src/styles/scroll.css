@@ -1,0 +1,66 @@
+/* Retain native dragging, keyboard navigation and touch momentum. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--brand-accent) var(--brand-mist);
+    scrollbar-width: thin;
+  }
+}
+
+@media (forced-colors: none) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  ::-webkit-scrollbar-track {
+    background: linear-gradient(var(--brand-mist), var(--brand-mist)) center /
+      4px 100% no-repeat;
+    margin-block: 8px;
+  }
+  ::-webkit-scrollbar-track:horizontal {
+    background-size: 100% 4px;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    min-width: 40px;
+    border: 3px solid transparent;
+    background:
+      repeating-linear-gradient(to bottom, white 0 1px, transparent 1px 4px)
+        center / 4px 9px no-repeat,
+      linear-gradient(
+        var(--brand-light) 4px,
+        var(--brand-accent) 4px calc(100% - 4px),
+        var(--brand-ink) 0
+      );
+    background-clip: padding-box;
+    background-origin: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    background:
+      repeating-linear-gradient(to right, white 0 1px, transparent 1px 4px)
+        center / 9px 4px no-repeat,
+      linear-gradient(
+        to right,
+        var(--brand-light) 4px,
+        var(--brand-accent) 4px calc(100% - 4px),
+        var(--brand-ink) 0
+      );
+    background-clip: padding-box;
+    background-origin: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--brand-ink);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+main:is([data-state="BRAIN_OVERVIEW"], [data-state="PUZZLE_EXPLODED"]) {
+  height: calc(100dvh - var(--bar));
+  overflow: auto;
+  overscroll-behavior: contain;
+}

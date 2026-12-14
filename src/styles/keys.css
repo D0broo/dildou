@@ -1,0 +1,443 @@
+:root {
+  --key-cut: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+
+:where(.liquidKey) {
+  position: relative;
+}
+body #root .liquidKey {
+  --face: #f8fafb;
+  --foam: color-mix(in srgb, var(--brand-accent) 23%, white);
+  --surf: color-mix(in srgb, var(--brand-light) 15%, white);
+  --tide: color-mix(in srgb, var(--brand-accent) 19%, white);
+  --deep-water: color-mix(in srgb, var(--brand-ink) 24%, white);
+  --accent: var(--brand-accent);
+  --glint: 0.48;
+  --glint-hover: 0.9;
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  color: var(--brand-ink);
+  text-shadow: none;
+  transition: none;
+  &:not(small) {
+    letter-spacing: 0.015em;
+    line-height: 1.15;
+    font-family: var(--mono);
+    font-weight: 400;
+    padding-bottom: calc(var(--key-pad, 0px) + 6px);
+  }
+  &:is(
+    .primary,
+    [aria-pressed="true"],
+    .chapterNav :enabled:is(:first-child, :last-child),
+    .piece:enabled small,
+    .zone[data-lit="true"] small
+  ),
+  .pin[aria-pressed="true"] & {
+    --face: var(--brand-accent);
+    --foam: var(--brand-light);
+    --surf: color-mix(in srgb, var(--brand-accent) 75%, var(--brand-light));
+    --tide: color-mix(in srgb, var(--brand-accent) 74%, var(--brand-ink));
+    --deep-water: var(--brand-ink);
+    --accent: var(--brand-mist);
+    --glint: 0.09;
+    --glint-hover: 0.17;
+    color: white;
+  }
+  &[aria-current] {
+    --face: var(--brand-ink);
+    --foam: var(--brand-accent);
+    --surf: var(--brand-accent);
+    --tide: color-mix(in srgb, var(--brand-ink) 65%, var(--brand-accent));
+    --deep-water: var(--brand-ink);
+    --glint: 0.09;
+    --glint-hover: 0.17;
+    color: white;
+  }
+  &:enabled:hover,
+  &:focus-visible,
+  &:is(summary):hover,
+  .pin:hover & {
+    & > .liquidSkin {
+      translate: 0 -1px;
+    }
+  }
+  &:enabled:active,
+  &:is(summary):active,
+  .pin:active & {
+    & > .liquidSkin {
+      translate: 0 2px;
+    }
+    scale: 1;
+  }
+}
+body #root svg.liquidSkin {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform: none;
+  rotate: none;
+  filter: drop-shadow(0 3px 5px #1c344511);
+  transition: translate 0.13s ease-out;
+  margin: 0;
+}
+.liquidSkin path:last-child {
+  opacity: var(--glint);
+  transition: opacity 0.32s;
+}
+:is(button, summary):where(:hover, :focus-visible, :active)
+  .liquidSkin
+  path:last-child {
+  opacity: var(--glint-hover);
+}
+.keyIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: translate 0.18s steps(3);
+}
+.keyIcon.back {
+  rotate: 180deg;
+}
+[aria-pressed="true"] .keyIcon:is(.path, .play) {
+  --accent: var(--brand-ink);
+}
+button:hover .keyIcon.arrow {
+  translate: 3px 0;
+}
+button:hover .keyIcon.back {
+  translate: -3px 0;
+}
+button:hover .keyIcon:is(.search, .list, .path),
+.pin:hover .structureIcon {
+  animation: iconStep 0.44s steps(4);
+}
+@keyframes iconStep {
+  25% {
+    translate: 0 -3px;
+  }
+  55% {
+    translate: 0 1px;
+  }
+  85% {
+    translate: 0 -1px;
+  }
+}
+body .mast :is(.brand, .trailBack),
+body
+  :is(
+    h1,
+    h2,
+    h3,
+    .caption strong,
+    .zone strong,
+    .piece strong,
+    .pinText strong
+  ) {
+  letter-spacing: -0.025em;
+}
+body .mast .brand {
+  font-size: clamp(15px, 1.75vw, 23px);
+}
+.mast .course,
+.mast .trailBack,
+.catalog .scopeTitle small,
+.graphTop small,
+.reader .lessonTitle small,
+.reader .invitation {
+  font-size: 11px;
+}
+body .navbtn,
+body .controls .switch button {
+  font-size: 13px;
+  text-transform: uppercase;
+}
+body .mast .navbtn {
+  height: 46px;
+}
+.mast .navbtn kbd {
+  font-size: 11px;
+  margin-left: 3px;
+}
+.navbtn.contentsBtn .indexMark rect:nth-child(2n) {
+  fill: var(--brand-accent);
+}
+body .lang,
+body .controls .switch,
+body .reader .chapterNav {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  clip-path: none;
+  gap: 5px;
+  backdrop-filter: none;
+}
+body .lang {
+  height: 46px;
+  gap: 3px;
+}
+body .lang button {
+  font-size: 13px;
+}
+body .navbtn.contentsBtn .indexMark {
+  width: 19px;
+  height: 19px;
+}
+body .dock {
+  gap: 12px;
+}
+body .dock button:is(.mapLink, .primary) {
+  min-height: 61px;
+  font-size: 15px;
+  --key-pad: 14px;
+  padding-top: 14px;
+  text-transform: uppercase;
+}
+body .dock .primary svg,
+body .reader .primary svg {
+  color: inherit;
+}
+body .atlasUi .reset {
+  --key-pad: 11px;
+}
+body .zone small,
+body .piece small {
+  padding-bottom: 9px;
+}
+body .zone[data-lit="true"] small i,
+body .piece:enabled small i {
+  background: #fff;
+  box-shadow: none;
+}
+body .controls .hold,
+body .controls .switch button {
+  min-height: 49px;
+  padding-top: 0;
+}
+body .controls .hold {
+  width: 49px;
+  justify-content: center;
+  backdrop-filter: none;
+}
+body .controls {
+  gap: 8px;
+}
+
+body .disciplines button[aria-pressed="true"] span {
+  color: inherit;
+}
+
+body .graph .cell .caption {
+  padding: 5px 4px;
+  line-height: 1.2;
+}
+body .graph .cell .caption:before {
+  background: radial-gradient(ellipse, #fff 42%, #ffffffc9 63%, #ffffff00 90%);
+  inset: -10px -14px;
+}
+body .graph .cell .caption small {
+  font-size: 10px;
+}
+body .graph .cell .caption strong {
+  font-size: clamp(14px, 1.17vw, 19px);
+  font-weight: 400;
+}
+body .graph .cell[data-active="true"] .caption strong {
+  color: var(--brand-accent);
+}
+body .reader .chapterNav button {
+  font-size: 15px;
+  height: 44px;
+}
+.reader .chapterNav button:disabled {
+  opacity: 0.42;
+}
+body .reader .primary {
+  --key-pad: 15px;
+  font-size: 16px;
+}
+body .reader :is(summary, .link, .expandBio) {
+  --key-pad: 11px;
+  font-size: 15px;
+}
+.reader .pin .pinFace {
+  --key-pad: 10px;
+}
+body .reader .pin .pinStamp {
+  background: none;
+  color: inherit;
+  clip-path: none;
+}
+body .reader .pin .pinText :is(small, b),
+body .reader .pin .pinFace > .lucide {
+  color: var(--brand-accent);
+}
+body .reader .pin[aria-pressed="true"] .pinText :is(small, b),
+body .reader .pin[aria-pressed="true"] .pinFace > .lucide {
+  color: inherit;
+}
+body .reader .pin .pinText small {
+  font-size: 10px;
+  letter-spacing: 0.025em;
+}
+body .reader[data-open="true"] .pin .pinFace {
+  --key-pad: 9px;
+}
+.reader .study {
+  backdrop-filter: none;
+  background: #fffffff7;
+}
+.reader .study p,
+.reader figcaption {
+  line-height: 1.62;
+}
+body .disciplines button {
+  --key-pad: 12px;
+}
+body .disciplines button span {
+  color: var(--brand-ink);
+}
+body .reader .study :is(.walk, .practice, .heading) small {
+  font-size: 13px;
+}
+
+body .reader .pin .structureIcon rect:nth-child(4n + 1) {
+  fill: var(--accent);
+}
+
+body .mapList button small,
+body .sub .lessonNum {
+  clip-path: var(--key-cut);
+}
+
+@media (max-width: 960px) {
+  body .reader .pin .pinFace {
+    --key-pad: 8px;
+  }
+  body .reader .pin .pinText small {
+    font-size: 10px;
+  }
+  body .reader[data-open="true"] .model {
+    gap: 8px;
+  }
+  body .graph .vertical .cell .caption strong {
+    font-size: clamp(13px, 3.8vw, 17px);
+  }
+  body .disciplines button {
+    --key-pad: 10px;
+  }
+}
+@media (max-width: 740px) {
+  body .lang,
+  body .mast .navbtn {
+    height: 39px;
+  }
+  body .mast .brand {
+    font-size: 16px;
+  }
+  .mast .keyIcon,
+  .mast .indexMark {
+    width: 16px;
+    height: 16px;
+  }
+  body .dock button:is(.mapLink, .primary) {
+    min-height: 52px;
+    font-size: 14px;
+    --key-pad: 9px;
+    padding-top: 9px;
+  }
+  body .dock {
+    gap: 6px;
+  }
+  body .reader .chapterNav {
+    gap: 4px;
+  }
+  body .reader .chapterNav button {
+    height: 39px;
+    font-size: 14px;
+  }
+  body .controls button,
+  body .controls .switch button {
+    font-size: 12px;
+    min-height: 43px;
+  }
+  body .graph .controls .hold {
+    height: 43px;
+    min-height: 43px;
+    width: 43px;
+  }
+  body .reader .pin .pinText strong {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  body .reader .lessonTitle small {
+    font-size: 12px;
+  }
+  .reader .study p {
+    font-size: 14px;
+  }
+  body .reader .study :is(.walk, .practice) small {
+    font-size: 11px;
+  }
+  body .reader :is(summary, .link, .expandBio, .primary) {
+    font-size: 13px;
+  }
+  .zone strong,
+  .piece strong,
+  .pin strong,
+  .lessonTitle h1 {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 395px) {
+  body .mast .brand {
+    font-size: 14px;
+  }
+  body .mast .trailBack {
+    padding-inline: 2px;
+  }
+  body .lang button {
+    font-size: 12px;
+  }
+  body .reader .pin .pinFace {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  body .dock button:is(.mapLink, .primary) {
+    font-size: 11px;
+    padding-inline: 10px;
+  }
+  body .dock .mapLink .lucide {
+    display: none;
+  }
+  body .graph .cell .caption small {
+    font-size: 10px;
+  }
+  body .reader .lessonTitle small {
+    font-size: 11px;
+  }
+}
