@@ -46,6 +46,45 @@ test("the infinity trace waits for fonts and only plays on document load", async
   await expect(page.locator(".anatomy")).toBeVisible();
   await expect(page.locator("#boot")).toHaveCount(0);
 });
+test("a stalled font cannot block the ready page and loads later", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const requested = page.waitForRequest("**/Minecraft.woff2");
+  await page.route("**/Minecraft.woff2", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/analysis/limits", { waitUntil: "domcontentloaded" });
+    await requested;
+    await expect(page.locator(".cell")).toHaveCount(7);
+    await expect(page.locator("#boot")).toHaveCount(0, { timeout: 8000 });
+    await expect(page.locator("#root")).toHaveJSProperty("inert", false);
+    expect(await page.evaluate(() => document.fonts.status)).toBe("loading");
+  } finally {
+    release();
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.fonts.check('16px "Minecraft Rus"')),
+    )
+    .toBe(true);
+  await expect(page.locator("#boot")).toHaveCount(0);
+});
+test("a failed app download offers a working retry", async ({ page }) => {
+  const main = /\/src\/main\.tsx(\?.*)?$/;
+  await page.route(main, (route) => route.abort());
+  await page.goto("/analysis/limits", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#boot")).toContainText("Ошибка загрузки");
+  await page.unroute(main);
+  await page.getByRole("button", { name: "Повторить" }).click();
+  await expect(page.locator(".cell")).toHaveCount(7);
+  await expect(page.locator("#boot")).toHaveCount(0);
+});
 test("captions clear the neuron cores on wide and narrow screens in both languages", async ({
   page,
 }) => {
@@ -54,6 +93,7 @@ test("captions clear the neuron cores on wide and narrow screens in both languag
   await expect(page.locator(".caption")).toHaveCount(7);
   await expect(page.locator("#boot")).toHaveCount(0);
   for (const lang of ["RU", "UA"]) {
+    await page.setViewportSize({ width: 1280, height: 820 });
     await page.getByText(lang, { exact: true }).click();
     for (const width of [1920, 1440, 1024, 961, 740, 540, 390, 320]) {
       await page.setViewportSize({ width, height: 820 });

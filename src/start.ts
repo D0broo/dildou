@@ -219,16 +219,17 @@ function fail() {
   count.replaceWith(retry);
 }
 present(last);
-const fonts = Promise.allSettled([
+const fontRequests = Promise.allSettled([
   document.fonts.load('16px "Minecraft Rus"', "NeuroMath Пределы"),
   document.fonts.load('16px "NeuroMath UA"', "ҐґЄєІіЇї"),
+]);
+// font-display: swap will apply late fonts without blocking a ready scene.
+const fonts = Promise.race([
+  fontRequests,
+  new Promise<void>((resolve) => setTimeout(resolve, 3500)),
 ]).then(() => progress(17));
 const scene = new Promise<void>((resolve) => {
-  window.addEventListener(
-    "scene-ready",
-    () => requestAnimationFrame(() => resolve()),
-    { once: true },
-  );
+  window.addEventListener("scene-ready", () => resolve(), { once: true });
 });
 const app = import("./main").then(() => progress(36));
 const timeout = setTimeout(fail, 20000);
