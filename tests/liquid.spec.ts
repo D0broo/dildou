@@ -58,6 +58,7 @@ test("liquid buttons keep touch navigation usable on small screens", async ({
   });
   await page.goto("/analysis/limits/function");
   await expect(page.locator("#boot")).toHaveCount(0);
+  await page.locator(".burgerKey").tap();
   await page.locator(".contentsBtn").tap();
   const close = page.locator("dialog .dismiss");
   await expect(close).toBeInViewport();
@@ -67,7 +68,9 @@ test("liquid buttons keep touch navigation usable on small screens", async ({
   await expect(page.locator("#part2")).toBeVisible();
   await page.locator(".walk .primary").tap();
   await expect(page.locator(".walk .hint")).toBeVisible();
+  await page.locator(".burgerKey").tap();
   await page.getByText("UA", { exact: true }).tap();
+  await close.tap();
   await expect(page.locator(".pin2")).toContainText("Розбір задачі");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,

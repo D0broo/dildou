@@ -60,7 +60,7 @@ export function makeCamera(
     const from = camera,
       t0 = performance.now();
     function tick(now: number) {
-      const u = clamp((now - t0) / ms);
+      const u = quietMotion() ? 1 : clamp((now - t0) / ms);
       const f = u * u * u * (10 + u * (6 * u - 15));
       const k = from.k * (to.k / from.k) ** f;
       const t =

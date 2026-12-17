@@ -1,4 +1,4 @@
-import { quietMotion } from "../app/preferences";
+import { useQuietMotion } from "../app/preferences";
 import { Sources } from "../sources/Links";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
@@ -362,6 +362,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
     next = list[i + 1];
   useEffect(viewReady, []);
   const [active, mark] = useState(-1);
+  const quiet = useQuietMotion();
   const [visited, visit] = useState<number[]>([]);
   const panel = useApp((state) => state.panel);
   const open = active >= 0;
@@ -391,9 +392,11 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
     [active],
   );
   useLayoutEffect(() => {
-    if (!launch.current || active < 0 || quietMotion()) return;
-    return openPart(reader.current!, active, launch.current);
-  }, [active]);
+    const start = launch.current;
+    launch.current = null;
+    if (!start || active < 0 || quiet) return;
+    return openPart(reader.current!, active, start);
+  }, [active, quiet]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === "Escape" && !panel && open) {
@@ -411,6 +414,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
     "Практика|Практика",
   ];
   const parts = ["Дендриты|Дендрити", "Сома", "Аксон", "Синапсы|Синапси"];
+  const tabs = ["База", "Теория|Теорія", "Разбор|Розбір", "Задачи|Задачі"];
   function heading(j: number) {
     return (
       <div id={"part" + j} className="heading">
@@ -435,16 +439,22 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
               )}{" "}
               {l.lecture}
             </small>
-            <h1>{t(l.title)}</h1>
+            <h1 data-long={t(l.title).length > 46}>{t(l.title)}</h1>
           </div>
           <LiquidKey
             className="showSurface primary"
+            title={t("Открыть визуализацию|Відкрити візуалізацію")}
             aria-haspopup="dialog"
             onClick={() => openSurface()}
           >
-            {["surfaces", "forms", "plane", "cross", "intersection"].includes(
-              l.id,
-            ) ? (
+            {[
+              "surfaces",
+              "forms",
+              "plane",
+              "cross",
+              "intersection",
+              "principal-axes",
+            ].includes(l.id) ? (
               <>
                 <Box />
                 3D-модель
@@ -490,9 +500,13 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
         <div className="workspace">
           <div className="bio">
             {open && (
-              <LiquidKey className="expandBio" onClick={() => select(-1)}>
+              <LiquidKey
+                className="expandBio"
+                aria-label={t("Весь нейрон|Увесь нейрон")}
+                onClick={() => select(-1)}
+              >
                 <Expand />
-                {t("Весь нейрон|Увесь нейрон")}
+                <span>{t("Весь нейрон|Увесь нейрон")}</span>
               </LiquidKey>
             )}
             <div className="model">
@@ -511,6 +525,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                   aria-pressed={active === j}
                   onClick={() => select(j)}
                   aria-controls={"part" + j}
+                  title={t(name)}
                 >
                   <span className="pinFace liquidKey">
                     <LiquidSurface />
@@ -523,6 +538,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                       </small>
                       <strong>{t(name)}</strong>
                     </span>
+                    <span className="tabText">{t(tabs[j])}</span>
                     <ArrowUpRight />
                   </span>
                 </button>

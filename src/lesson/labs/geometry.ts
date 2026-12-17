@@ -25,6 +25,88 @@ const arg = (x: number, y: number) => Math.atan2(y, x) / deg;
 const maxAbs = (...v: number[]) => Math.max(...v.map(Math.abs));
 const axes: [string, string] = ["Re", "Im"];
 export const geometry: Record<string, Lab> = {
+  "conic-reduction": {
+    fields: [
+      f("φ", "Поворот осей, °|Поворот осей, °", 0, -90, 90, 1),
+      f("h", "Сдвиг по x|Зсув уздовж x", 0, -2, 3, 0.25),
+      f("k", "Сдвиг по y|Зсув уздовж y", 0, -2, 3, 0.25),
+    ],
+    presets: [
+      ["Исходные оси|Початкові осі", 0, 0, 0],
+      ["Поворот", 45, 0, 0],
+      ["Поворот и перенос|Поворот і перенесення", 45, 1, 1],
+    ],
+    build: ([angle, h, k]) => {
+      const t = angle * deg;
+      const u: Point = [Math.cos(t), Math.sin(t)];
+      const v: Point = [-u[1], u[0]];
+      const center: Point = [h, k];
+      const a = 5 + 3 * Math.sin(2 * t),
+        b = 6 * Math.cos(2 * t);
+      const dx = 10 * h + 6 * k - 16,
+        dy = 6 * h + 10 * k - 16;
+      const d = dx * u[0] + dy * u[1],
+        e = dx * v[0] + dy * v[1];
+      const constant = 5 * (h * h + k * k) + 6 * h * k - 16 * (h + k);
+      const term = (c: number, x: string) =>
+        Math.abs(c) < 1e-8 ? "" : sign(c) + x;
+      const rotated = Math.abs(b) < 1e-8,
+        shifted = h === 1 && k === 1;
+      const canonical = rotated && shifted;
+      const exact = angle % 90 === 0;
+      return {
+        bounds: symmetric(4.8),
+        equal: true,
+        formula: [
+          "5x^2+6xy+5y^2-16(x+y)=0",
+          "O'=" + vec(h, k) + ",\\quad\\varphi=" + n(angle) + "^\\circ",
+        ],
+        legend: [
+          [blue, "Эллипс|Еліпс"],
+          [teal, "U"],
+          [violet, "V"],
+          [amber, "Центр"],
+        ],
+        label: canonical
+          ? "Канонический вид|Канонічний вигляд"
+          : "В новых осях|У нових осях",
+        result: canonical
+          ? "\\frac{U^2}{" +
+            n(16 / a) +
+            "}+\\frac{V^2}{" +
+            n(16 / (10 - a)) +
+            "}=1"
+          : "\\begin{aligned}&" +
+            n(a) +
+            "U^2" +
+            term(b, "UV") +
+            term(10 - a, "V^2") +
+            "\\\\&" +
+            term(d, "U") +
+            term(e, "V") +
+            term(constant, "") +
+            (exact ? "=" : "\\approx ") +
+            "0\\end{aligned}",
+        note: canonical
+          ? "Начало совпало с центром, оси лежат вдоль полуосей. Остались только два квадрата.|Початок збігся з центром, осі проходять уздовж півосей. Залишилися лише два квадрати."
+          : rotated
+            ? "Смешанный член исчез. Поставь h = k = 1, чтобы убрать линейные члены.|Змішаний член зник. Встанови h = k = 1, щоб усунути лінійні члени."
+            : "Поверни оси на 45°. Коэффициент при UV равен 6 cos(2φ). Сдвиг начала его не меняет.|Поверни осі на 45°. Коефіцієнт при UV дорівнює 6 cos(2φ). Зсув початку його не змінює.",
+        draw(g) {
+          g.infinite(center, u, teal, 1.7, true);
+          g.infinite(center, v, violet, 1.7, true);
+          g.param((t) => [
+            1 + Math.cos(t) - 2 * Math.sin(t),
+            1 + Math.cos(t) + 2 * Math.sin(t),
+          ]);
+          g.arrow(center, add(center, scale(u, 1.55)), teal, "U");
+          g.arrow(center, add(center, scale(v, 1.55)), violet, "V");
+          if (!shifted) g.dot(center, ink, "O′");
+          g.dot([1, 1], amber, shifted ? "O′ = C" : "C");
+        },
+      };
+    },
+  },
   basis: {
     fields: [
       f("x", "Координата v", 5, -6, 6),

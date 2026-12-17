@@ -5,19 +5,21 @@ import {
   VolumeX,
   SlidersHorizontal,
   Sparkles,
+  Activity,
   Monitor,
   RotateCcw,
 } from "lucide-react";
 import { useText } from "./model";
-import { usePrefs, qualities, restorePrefs } from "./preferences";
+import { usePrefs, qualities, restorePrefs, setEffects } from "./preferences";
+import { useMedia } from "./useMedia";
 import { tone } from "./sound";
 import { LiquidKey } from "./LiquidKey";
 
 export function Settings() {
-  const { night, sound, quality, effects } = usePrefs();
+  const { night, sound, quality, effects, lastEffects } = usePrefs();
   const t = useText(),
     set = usePrefs.setState;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
   return (
     <section className="atmoSettings">
       <div className="moodPreview" aria-hidden>
@@ -39,6 +41,17 @@ export function Settings() {
       >
         {night ? <Moon /> : <Sun />}
         {t("Ночной режим|Нічний режим")}
+        <i />
+      </button>
+      <button
+        className="soundSwitch"
+        role="switch"
+        aria-checked={!!effects && !reduced}
+        disabled={reduced}
+        onClick={() => setEffects(effects ? 0 : lastEffects)}
+      >
+        <Activity />
+        {t("Анимации|Анімації")}
         <i />
       </button>
       <button
@@ -83,7 +96,7 @@ export function Settings() {
         max={100}
         step={5}
         value={effects}
-        onChange={(e) => set({ effects: e.target.valueAsNumber })}
+        onChange={(e) => setEffects(e.target.valueAsNumber)}
       />
       <p>
         {reduced

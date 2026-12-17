@@ -1,4 +1,5 @@
-import { usePrefs, pixelCap } from "../app/preferences";
+import { usePrefs, pixelCap, useQuietMotion } from "../app/preferences";
+import { useMedia } from "../app/useMedia";
 import { MaterialsButton } from "../sources/MaterialsButton";
 import { LiquidKey } from "../app/LiquidKey";
 import { KeyIcon } from "../app/KeyIcon";
@@ -24,17 +25,6 @@ const importReader = () =>
 let preload: ReturnType<typeof importReader> | undefined;
 const loadReader = () => (preload ??= importReader());
 const Reader = lazy(loadReader);
-const reduced = "(prefers-reduced-motion: reduce)";
-function useMedia(query: string) {
-  const [matches, set] = useState(() => matchMedia(query).matches);
-  useEffect(() => {
-    const m = matchMedia(query),
-      sync = () => set(m.matches);
-    m.addEventListener("change", sync);
-    return () => m.removeEventListener("change", sync);
-  }, [query]);
-  return matches;
-}
 function MapView({
   paused,
   selected,
@@ -51,7 +41,6 @@ function MapView({
   const box = useRef<HTMLDivElement>(null);
   const vertical = useMedia("(max-width: 960px)") || lessons.length > 7;
   const waves = useMemo<WaveListeners>(() => new Map(), []);
-  const motion = useRef<gsap.core.Tween | null>(null);
   const [hover, setHover] = useState(-1);
   const active = lesson ? selected : hover < 0 ? selected : hover;
   useLayoutEffect(() => {
@@ -63,6 +52,7 @@ function MapView({
     const clock = { time: 0 };
     const steps = 2 * (lessons.length - 1);
     function update() {
+      if (paused) return;
       const signal = pulse(fx, nodes, clock.time, vertical);
       waves.forEach((drawWave, i) =>
         drawWave(signal?.node === i ? signal.progress : 0),
@@ -85,14 +75,13 @@ function MapView({
     }
     const obs = new ResizeObserver(draw);
     obs.observe(el);
-    motion.current =
-      lessons.length < 2
+    const motion =
+      paused || lessons.length < 2
         ? null
         : gsap.fromTo(
             clock,
             { time: 0 },
             {
-              paused: true,
               time: steps,
               ease: "none",
               repeat: -1,
@@ -102,11 +91,12 @@ function MapView({
           );
     return () => {
       obs.disconnect();
-      motion.current?.kill();
+      motion?.kill();
+      fx.clearRect(0, 0, fx.canvas.width, fx.canvas.height);
+      waves.forEach((drawWave) => drawWave(0));
     };
-  }, [vertical, lessons, waves, quality]);
+  }, [vertical, lessons, waves, quality, paused]);
   useLayoutEffect(() => {
-    motion.current?.paused(paused);
     if (paused || vertical || matchMedia("(hover:none)").matches) return;
     const el = box.current!;
     const tilt = gsap.quickTo(el, "rotationY", {
@@ -261,13 +251,17 @@ export function Graph() {
     [],
   );
 
-  const disable = usePrefs((s) => !s.effects);
-  const simple = useMedia(reduced) || disable;
+  const simple = useQuietMotion();
   const selected = lesson ? topic!.lessons.indexOf(lesson) : last;
   const sky = useRef<HTMLDivElement>(null),
     sheet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (gust.current && gust.current.target !== location.pathname) {
+    if (simple && gust.current) {
+      const { target, stop } = gust.current;
+      gust.current = null;
+      stop();
+      if (target !== location.pathname) go(target);
+    } else if (gust.current && gust.current.target !== location.pathname) {
       gust.current.stop();
       gust.current = null;
     }
@@ -331,7 +325,7 @@ export function Graph() {
         className="sky"
         ref={sky}
         inert={!!lesson}
-        data-stop={paused || !!lesson || !!panel}
+        data-stop={paused || simple || !!lesson || !!panel}
       >
         <div className="graphTop wrap">
           <div>

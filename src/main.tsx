@@ -17,6 +17,7 @@ import "./styles/controls.css";
 import "./styles/keys.css";
 import "./styles/scroll.css";
 import "./styles/atmosphere.css";
+import "./styles/responsive.css";
 import { listen } from "./app/sound";
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));
 function App() {

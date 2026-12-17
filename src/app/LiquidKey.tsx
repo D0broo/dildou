@@ -276,7 +276,11 @@ export function LiquidSurface() {
     key.addEventListener("keydown", keyboard, options);
     key.addEventListener("keyup", keyboard, options);
     reduce.addEventListener("change", reset, options);
+    const unsubscribe = usePrefs.subscribe((next, prev) => {
+      if (!next.effects && prev.effects) reset();
+    });
     return () => {
+      unsubscribe();
       controller.abort();
       size.disconnect();
       cancelAnimationFrame(frame);

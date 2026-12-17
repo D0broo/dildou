@@ -60,6 +60,110 @@ const frame = (g: Plot, r: number) => {
   return { project, depth, plane };
 };
 export const space: Record<string, Lab> = {
+  "principal-axes": {
+    space: true,
+    camera: { yaw: 0.58, pitch: 0.37, zoom: 1.17 },
+    fields: [
+      f(
+        "q",
+        "Половина коэффициента при xz|Половина коефіцієнта при xz",
+        2,
+        -4,
+        4,
+        0.5,
+      ),
+      f("h", "Сдвиг вдоль −y|Зсув уздовж −y", 1, -2, 2, 0.25),
+      f("s", "Правая часть|Права частина", 5, -6, 6, 0.5),
+    ],
+    presets: [
+      ["Пример § 8.3|Приклад § 8.3", 2, 1, 5],
+      ["Конус", 2, 1, 0],
+      ["Две полости|Дві порожнини", 2, 1, -5],
+    ],
+    build: ([q, h, s]) => {
+      const a = 6 + q,
+        b = 6 - q;
+      const center: V = [-1, -h, 1];
+      const world = (u: number, v: number, w: number): V =>
+        sum(center, [(u + v) * Math.SQRT1_2, w, (u - v) * Math.SQRT1_2]);
+      const term = (k: number, symbol: string) => (k ? sign(k) + symbol : "");
+      return {
+        bounds: symmetric(5.8),
+        equal: true,
+        axes: false,
+        formula: [
+          "6x^2-2y^2+6z^2" + term(2 * q, "xz"),
+          term(12 - 2 * q, "(x-z)") +
+            term(-4 * h, "y") +
+            term(12 - 2 * q - 2 * h * h - s, "") +
+            "=0",
+          "O'=" + triple(center),
+        ],
+        legend: [
+          [teal, "U"],
+          [violet, "V"],
+          [amber, "W"],
+        ],
+        label:
+          s > 0
+            ? "Однополостный гиперболоид|Однопорожнинний гіперболоїд"
+            : s < 0
+              ? "Двуполостный гиперболоид|Двопорожнинний гіперболоїд"
+              : "Конус",
+        result: n(a) + "U^2+" + n(b) + "V^2-2W^2=" + n(s),
+        note:
+          s > 0
+            ? "Поверни модель. При W = 0 виден самый узкий эллипс. Меняй q и сравнивай собственные числа 6 + q и 6 − q.|Поверни модель. При W = 0 видно найвужчий еліпс. Змінюй q і порівнюй власні числа 6 + q та 6 − q."
+            : s === 0
+              ? "В сечении W = 0 осталась точка. В ней сходятся обе части конуса.|У перерізі W = 0 залишилася точка. У ній сходяться обидві частини конуса."
+              : "Сечение существует, только если 2W² + s ≥ 0. Между вершинами образуется зазор.|Переріз існує, лише якщо 2W² + s ≥ 0. Між вершинами утворюється проміжок.",
+        draw(g) {
+          const { project } = frame(g, 5);
+          const section = (t: number, w: number): Point => {
+            const r = Math.sqrt(Math.max(0, s + 2 * w * w));
+            return project(
+              world(
+                (r * Math.cos(t)) / Math.sqrt(a),
+                (r * Math.sin(t)) / Math.sqrt(b),
+                w,
+              ),
+            );
+          };
+          const min = Math.sqrt(Math.max(0, -s / 2));
+          for (const side of [-1, 1]) {
+            for (let j = 0; j <= 9; j++) {
+              const w = side * (min + ((3 - min) * j) / 9);
+              if (!w && side < 0) continue;
+              g.param(
+                (t) => section(t, w),
+                0,
+                2 * Math.PI,
+                j === 0 ? blue : blue + "99",
+                j === 0 ? 3 : 1.2,
+                false,
+                80,
+              );
+            }
+            for (let j = 0; j < 16; j++)
+              g.param(
+                (w) => section((j * Math.PI) / 8, side * w),
+                min,
+                3,
+                blue + "91",
+                1.25,
+                false,
+                45,
+              );
+          }
+          const origin = project(center);
+          g.arrow(origin, project(world(3.2, 0, 0)), teal, "U");
+          g.arrow(origin, project(world(0, 3.2, 0)), violet, "V");
+          g.arrow(origin, project(world(0, 0, 3.5)), amber, "W");
+          g.dot(origin, ink, "O′");
+        },
+      };
+    },
+  },
   cross: {
     camera: { yaw: 0.84, pitch: 0.62, zoom: 1 },
     space: true,

@@ -25,6 +25,7 @@ export type Lesson = {
     review: number[];
     work: number[];
     extra: number[];
+    reading?: number[];
   };
   id: string;
   title: string;
@@ -81,7 +82,8 @@ function route() {
               : null;
   return { path, section, topic, url, lesson, state };
 }
-type Panel = "settings" | "menu" | "search" | "library" | "surface" | null;
+type Panel =
+  "navigation" | "settings" | "menu" | "search" | "library" | "surface" | null;
 const labHash = () => ["#lab", "#3d"].includes(location.hash);
 function initialPanel(): Panel {
   return route().state === "LESSON_OVERLAY" && labHash() ? "surface" : null;

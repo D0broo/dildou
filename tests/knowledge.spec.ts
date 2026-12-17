@@ -44,7 +44,7 @@ test("select a subject, follow the chain, zoom from lessons and open an individu
   await open(p, "/");
   await p.locator(".networkKey").click();
   await expect(p.locator(".synapse")).toHaveCount(16);
-  await expect(p.locator(".satellite")).toHaveCount(53);
+  await expect(p.locator(".satellite")).toHaveCount(55);
   await p.locator('[data-id="integrals"] .synapse').click();
   await expect(p.locator(".networkEdges [data-lit=true]")).toHaveCount(3);
   await expect(p.locator(".netPath button")).toHaveText([
@@ -109,6 +109,7 @@ test("mobile layout, pinch, saved settings, and sound opt-in", async ({
     await p.locator("[data-id=curves] .synapse").tap();
     await expect(p.locator(".netPath button")).toHaveCount(5);
     await expect(p.locator("html")).not.toHaveAttribute("data-tones", /.+/);
+    await p.locator(".burgerKey").tap();
     await p.locator(".preferencesKey").tap();
     await p.getByRole("switch").first().tap();
     await p.getByRole("switch").last().tap();

@@ -9,6 +9,11 @@ for (const width of [360, 1366]) {
     const errors: string[] = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.setViewportSize({ width, height: 850 });
+    const chooseLanguage = async (language: string) => {
+      if (width === 360) await p.locator(".burgerKey").click();
+      await p.getByText(language, { exact: true }).click();
+      if (width === 360) await p.locator(".navigation .dismiss").click();
+    };
     await p.emulateMedia({
       reducedMotion: width === 360 ? "reduce" : "no-preference",
     });
@@ -52,7 +57,7 @@ for (const width of [360, 1366]) {
         await expect(p.locator(".step")).toHaveCount(j + 1);
         await expect(p.locator(".result")).toHaveCount(0);
       }
-      await p.getByText("UA", { exact: true }).click();
+      await chooseLanguage("UA");
       await expect(p.locator(".step")).toHaveCount(l.steps.length);
       await expect(p.locator("article h1")).toHaveText(l.title.split("|")[1]);
       await p.locator(".walk .primary").click();
@@ -69,7 +74,7 @@ for (const width of [360, 1366]) {
       );
       await expect(p.locator(".katex-error")).toHaveCount(0);
       for (const language of ["uk", "ru"]) {
-        if (language === "ru") await p.getByText("RU", { exact: true }).click();
+        if (language === "ru") await chooseLanguage("RU");
         expect(
           await p.evaluate(() => document.documentElement.scrollWidth),
         ).toBe(width);
@@ -81,6 +86,7 @@ for (const width of [360, 1366]) {
     await expect(p).toHaveURL("/analysis");
     await p.getByLabel("Назад").click();
     await expect(p).toHaveURL("/");
+    if (width === 360) await p.locator(".burgerKey").click();
     await p.getByLabel("Оглавление").click();
     await expect(p.locator("dialog .entry")).toHaveCount(16);
     await p.keyboard.press("Escape");
@@ -88,7 +94,7 @@ for (const width of [360, 1366]) {
     await p.locator("dialog input").fill("sin x / x");
     await p.keyboard.press("Enter");
     await expect(p).toHaveURL("/analysis/limits/standard");
-    await p.getByText("UA", { exact: true }).click();
+    await chooseLanguage("UA");
     await p.reload();
     await expect(p.locator("article h1")).toHaveText("Визначні границі");
     await p.locator(".pin0").click();

@@ -1,10 +1,15 @@
 :root {
-  --mono: "Minecraft Rus", "NeuroMath UA", monospace;
+  --mono: "Math Symbols", "Minecraft Rus", "NeuroMath UA", monospace;
   --brand-ink: #253746;
   --brand-accent: #356776;
   --brand-light: #578997;
   --brand-mist: color-mix(in srgb, var(--brand-accent) 10%, white);
   --focus: #334753;
+}
+@font-face {
+  font-family: "Math Symbols";
+  src: local("Segoe UI"), local("Arial"), local("DejaVu Sans");
+  unicode-range: U+211D, U+00B2-00B3;
 }
 @font-face {
   font-family: "Minecraft Rus";

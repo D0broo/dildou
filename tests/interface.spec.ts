@@ -104,6 +104,7 @@ test("layers move in both views, navigation works with Ukrainian and keyboard se
     page.locator(".terrain").evaluate((el) => getComputedStyle(el).transform);
   const mountain = await transform();
   await expect.poll(transform).not.toEqual(mountain);
+  await page.locator(".burgerKey").click();
   await page.getByText("UA", { exact: true }).click();
   await page.locator(".contentsBtn").click();
   const areas = page.locator(".disciplines button");

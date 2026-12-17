@@ -197,7 +197,7 @@ export function Atmosphere() {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      if (!quietMotion()) draw();
       scene.style.setProperty("--px", "0px");
       scene.style.setProperty("--py", "0px");
       if (effects && !document.hidden && !reduce.matches)

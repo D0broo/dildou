@@ -1,8 +1,9 @@
-import { usePrefs } from "./preferences";
+import { useQuietMotion } from "./preferences";
 import { useEffect } from "react";
 export function Selection() {
+  const quiet = useQuietMotion();
   useEffect(() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    if (quiet) return;
     const overlay = document.createElement("div");
     overlay.className = "selectionFx";
     overlay.setAttribute("aria-hidden", "true");
@@ -19,13 +20,7 @@ export function Selection() {
     function paint(now: number) {
       frame = 0;
       const selection = document.getSelection();
-      if (
-        !selection ||
-        selection.isCollapsed ||
-        selection.rangeCount === 0 ||
-        reduce.matches ||
-        !usePrefs.getState().effects
-      ) {
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
         clear();
         return;
       }
@@ -103,6 +98,6 @@ export function Selection() {
       document.removeEventListener("selectionchange", change);
       window.removeEventListener("scroll", clear, true);
     };
-  }, []);
+  }, [quiet]);
   return null;
 }

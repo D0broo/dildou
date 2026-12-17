@@ -241,7 +241,18 @@ dialog.settings {
   animation: none !important;
   transition: none !important;
 }
-:root[data-motion="off"] .discharge {
+:root[data-motion="off"]
+  :is(
+    .discharge,
+    .spark,
+    .traceAxon,
+    .selectionFx,
+    .air,
+    .drift,
+    .moodPreview i
+  ),
+:root[data-motion="off"] .soma::after,
+:root[data-motion="off"] .orbitLines i::after {
   display: none;
 }
 :root[data-theme="night"] {

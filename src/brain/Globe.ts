@@ -22,9 +22,12 @@ export function createGlobe(
     ? new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
     : null;
   const draw2d = renderer ? null : canvas.getContext("2d");
-  let dirty = true;
+  let handle = 0;
+  function requestDraw() {
+    if (!handle) handle = requestAnimationFrame(frame);
+  }
   function resize() {
-    dirty = true;
+    requestDraw();
     const w = Math.round(
       canvas.clientWidth *
         Math.min(pixelCap[usePrefs.getState().quality], devicePixelRatio),
@@ -34,7 +37,7 @@ export function createGlobe(
   }
   const unsub = usePrefs.subscribe((p, b) => {
     if (p.quality !== b.quality) resize();
-    if (p.effects !== b.effects) dirty = true;
+    if (p.effects !== b.effects) resetMotion();
   });
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -54,7 +57,6 @@ export function createGlobe(
     pitch = 0,
     velocity = 0,
     home = false,
-    handle = 0,
     down = false,
     dragged = false;
   let prevX = 0,
@@ -64,8 +66,17 @@ export function createGlobe(
     offsetY = 0;
   const started = performance.now();
   let last = started;
+  function resetMotion() {
+    requestDraw();
+    if (reduce.matches || !usePrefs.getState().effects) {
+      velocity = offsetX = offsetY = 0;
+      pendingMove = null;
+      select(-1);
+    }
+  }
+  reduce.addEventListener("change", resetMotion);
   function select(i: number) {
-    dirty = true;
+    requestDraw();
     if (target === i) return;
     target = i;
     const next = tiles[i]?.slot ?? -1;
@@ -76,7 +87,7 @@ export function createGlobe(
   }
   function reset() {
     home = true;
-    dirty = true;
+    requestDraw();
     velocity = 0;
     offsetX = offsetY = 0;
   }
@@ -86,14 +97,15 @@ export function createGlobe(
     select(slot < 0 ? -1 : tiles.findIndex((t) => t.slot === slot));
   }
   function hit(e: PointerEvent) {
-    dirty = true;
+    requestDraw();
     const b = canvas.getBoundingClientRect();
     pointer.set(
       (2 * (e.clientX - b.left)) / b.width - 1,
       1 - (2 * (e.clientY - b.top)) / b.height,
     );
-    offsetX = pointer.x;
-    offsetY = pointer.y;
+    const still = reduce.matches || !usePrefs.getState().effects;
+    offsetX = still ? 0 : pointer.x;
+    offsetY = still ? 0 : pointer.y;
     ray.setFromCamera(pointer, camera);
     hits.length = 0;
     const result = ray
@@ -130,7 +142,7 @@ export function createGlobe(
     if (!e.isPrimary) return;
     if (!down) {
       pendingMove = e;
-      dirty = true;
+      requestDraw();
       return;
     }
     const dx = e.clientX - prevX,
@@ -260,19 +272,18 @@ export function createGlobe(
     );
   }
   function frame(now: number) {
-    handle = requestAnimationFrame(frame);
+    handle = 0;
     if (document.hidden || stage.hasAttribute("data-diving")) return;
     const { quality, effects } = usePrefs.getState();
     const still = reduce.matches || !effects;
-    if (still && !dirty && !down && !home) return;
+    if (!still) requestDraw();
     const dt = clamp((now - last) / 1000) * 60;
-    if (dt < (quality === "eco" ? 1.85 : 0.78)) return;
+    if (!still && dt < (quality === "eco" ? 1.85 : 0.78)) return;
     if (pendingMove) {
       hit(pendingMove);
       pendingMove = null;
     }
     last = now;
-    dirty = !still;
     const t = still ? 0 : (now - started) / 1000;
     const ready = still ? 1 : smooth(0.02, 1.12, t);
     const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 3) * 0.125);
@@ -281,7 +292,7 @@ export function createGlobe(
       yaw *= 1 - k;
       pitch *= 1 - k;
       if (Math.abs(yaw) + Math.abs(pitch) < 0.001) home = false;
-    } else if (!down) {
+    } else if (!down && !still) {
       yaw += velocity * Math.min(3, dt);
       velocity *= Math.pow(0.91, dt);
     }
@@ -315,14 +326,15 @@ export function createGlobe(
         tile.speed *= damping;
         tile.heat += tile.speed * step;
       }
-      const heat = clamp(tile.heat);
-      mesh.material.uniforms.heat.value = heat;
+      const heat = still ? 0 : clamp(tile.heat);
+      mesh.material.uniforms.heat.value = clamp(tile.heat);
       const arrival =
         still || t > 1.14
           ? 1
           : smooth(0.03 + (i % 6) * 0.043, 0.92 + (i % 6) * 0.043, t);
-      const separation =
-        0.47 * (1 - arrival) + 0.006 * Math.sin(separationPhase + i * 42);
+      const separation = still
+        ? 0
+        : 0.47 * (1 - arrival) + 0.006 * Math.sin(separationPhase + i * 42);
       mesh.rotation.set(
         heat * (-0.235 - offsetY * 0.14),
         heat * (0.18 + offsetX * 0.16),
@@ -332,25 +344,30 @@ export function createGlobe(
         .copy(normal)
         .applyQuaternion(mesh.quaternion)
         .negate()
-        .addScaledVector(normal, 1 + separation + tile.heat * 0.21);
+        .addScaledVector(
+          normal,
+          1 + separation + (still ? 0 : tile.heat * 0.21),
+        );
       mesh.position.x += heat * (0.056 + 0.034 * offsetX);
       mesh.position.y += heat * (0.077 + 0.035 * offsetY);
     }
-    clock.value = t;
+    clock.value = still ? -1 : t;
     if (renderer) renderer.render(scene, camera);
     else if (draw2d) {
       group.updateMatrixWorld(true);
       fallback(draw2d);
     }
   }
-  frame(started + 16);
+  document.addEventListener("visibilitychange", requestDraw);
   return {
     reset,
     highlight,
     bounds,
     stop() {
+      document.removeEventListener("visibilitychange", requestDraw);
       cancelAnimationFrame(handle);
       unsub();
+      reduce.removeEventListener("change", resetMotion);
       observer.disconnect();
       canvas.removeEventListener("click", activate);
       canvas.removeEventListener("pointerdown", press);

@@ -24,10 +24,20 @@ const scanSections: Partial<Record<number, string>> = {
   15: "Обратная матрица|Обернена матриця",
   16: "Ранг матрицы|Ранг матриці",
   20: "Метод Гаусса|Метод Гаусса",
+  82: "Эллипс с перенесённым центром|Еліпс зі зміщеним центром",
+  83: "Каноническое уравнение гиперболы|Канонічне рівняння гіперболи",
+  86: "Перенос центра гиперболы|Перенесення центра гіперболи",
+  87: "Парабола со смещённой вершиной|Парабола зі зміщеною вершиною",
+  89: "Вырожденные кривые|Вироджені криві",
+  99: "Канонические уравнения поверхностей|Канонічні рівняння поверхонь",
   104: "Собственные числа и векторы|Власні числа й вектори",
   106: "Задачи на собственные векторы|Задачі на власні вектори",
   108: "Матрица квадратичной формы|Матриця квадратичної форми",
   110: "Приведение к каноническому виду|Зведення до канонічного вигляду",
+  111: "§ 8.3 · Общее уравнение|§ 8.3 · Загальне рівняння",
+  112: "Главные оси поверхности|Головні осі поверхні",
+  114: "Поверхности № 501–509 и пример для кривой|Поверхні № 501–509 і приклад для кривої",
+  115: "Кривые № 510–517|Криві № 510–517",
   130: "Предел последовательности|Границя послідовності",
   132: "Предел функции в точке|Границя функції в точці",
   134: "Раскрытие неопределённостей|Розкриття невизначеностей",
@@ -79,8 +89,13 @@ export function Sources({
     links.push({
       book: lecture,
       page: r.lecture,
-      name:
-        t("Лекция|Лекція") + " " + l.lecture.split(" ")[0] + " · " + t(l.title),
+      name: r.reading
+        ? t("Лекция|Лекція") + " " + t(chapterAt(lecture, r.lecture).title)
+        : t("Лекция|Лекція") +
+          " " +
+          l.lecture.split(" ")[0] +
+          " · " +
+          t(l.title),
     });
     for (const page of r.review)
       links.push({
@@ -126,22 +141,23 @@ export function Sources({
         },
       );
     }
-    if (!supplement)
-      for (const printed of r.extra) {
-        const page = spread(printed);
-        const chapter = t(printedChapter(printed).title);
-        const section = scanSections[printed];
-        const title = section
-          ? chapter.split(" · ")[0] + " · " + t(section)
-          : chapter;
-        links.push({
-          book: "problems",
-          page,
-          printed,
-          name: "Дубовик–Юрик · " + title,
-        });
-      }
-    if (!supplement && r.extra.length) {
+  }
+  if (!supplement && lecture !== "functional") {
+    const pages = part === 1 ? (r.reading ?? []) : part === 3 ? r.extra : [];
+    for (const printed of pages) {
+      const chapter = t(printedChapter(printed).title);
+      const section = scanSections[printed];
+      const title = section
+        ? chapter.split(" · ")[0] + " · " + t(section)
+        : chapter;
+      links.push({
+        book: "problems",
+        page: spread(printed),
+        printed,
+        name: "Дубовик–Юрик · " + title,
+      });
+    }
+    if (part === 3 && r.extra.length) {
       const printed =
         l.id === "sequences" ? 402 : printedChapter(r.extra[0]).solutions!;
       links.push({

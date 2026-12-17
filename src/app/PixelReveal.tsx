@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { useQuietMotion } from "./preferences";
 
 export function PixelReveal({
   x = 0.5,
@@ -11,9 +12,14 @@ export function PixelReveal({
   compact?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const quiet = useQuietMotion();
   useLayoutEffect(() => {
     const el = ref.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (quiet) {
+      el.hidden = true;
+      return;
+    }
+    if (el.hidden) return;
     const c = el.getContext("2d")!;
     const w = (el.width = el.clientWidth),
       h = (el.height = el.clientHeight);
@@ -69,7 +75,7 @@ export function PixelReveal({
     return () => {
       tw.kill();
     };
-  }, [x, y, compact]);
+  }, [x, y, compact, quiet]);
   return (
     <canvas
       className={"dissolve" + (compact ? " compact" : "")}

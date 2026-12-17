@@ -20,6 +20,7 @@ for (const section of ["algebra", "analysis", "functional"]) {
       section === "algebra" ? 7 : section === "functional" ? 5 : 4,
     );
     for (const lang of ["uk", "ru"]) {
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.locator("button[lang=" + lang + "]").click();
       for (const [width, height] of [
         [2203, 1273],
@@ -31,6 +32,7 @@ for (const section of ["algebra", "analysis", "functional"]) {
         [961, 800],
         [960, 740],
         [768, 1024],
+        [844, 390],
         [390, 844],
         [320, 568],
       ]) {

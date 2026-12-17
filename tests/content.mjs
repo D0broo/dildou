@@ -105,7 +105,8 @@ for (const [section, value] of Object.entries(catalog)) {
         exercises.add(p);
       }
       for (const p of l.refs.review) assert(p > 0 && p <= workbook.pages);
-      for (const p of l.refs.extra) assert(p >= 1 && p <= 480);
+      for (const p of [...l.refs.extra, ...(l.refs.reading ?? [])])
+        assert(p >= 1 && p <= 480);
       const lines = [...l.theory, ...l.proof];
       for (const v of [
         l.title,

@@ -142,6 +142,8 @@ test("travelling pulse, pause, overlay and return", async ({ page }) => {
   await expect.poll(position).toBeGreaterThan(0.26);
   await page.locator(".hold").click();
   const paused = await position();
+  expect(paused).toBe(0);
+  await expect(signal).toBeHidden();
   await page.waitForTimeout(300);
   expect(await position()).toBe(paused);
   await page.locator(".hold").click();
@@ -174,7 +176,9 @@ test.describe("mobile", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/analysis/limits");
     await expect(page.locator(".signal")).toBeHidden();
+    await page.locator(".burgerKey").tap();
     await page.getByText("UA", { exact: true }).click();
+    await page.locator(".navigation .dismiss").tap();
     const cells = page.locator(".cell");
     for (const [i, l] of data.lessons.entries()) {
       await expect(cells.nth(i)).toContainText(l.title.split("|")[1]);

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo } from "react";
 import { Settings } from "../app/Settings";
+import { useMedia } from "../app/useMedia";
 import { openMap, leaveMap } from "../app/model";
 import { MaterialsButton } from "../sources/MaterialsButton";
 import {
@@ -24,6 +25,9 @@ import {
   Compass,
   Settings2,
   Network,
+  Menu,
+  House,
+  Languages,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { go, panel, sections, topics, useApp, useText } from "../app/model";
@@ -50,10 +54,103 @@ function IndexMark() {
     </svg>
   );
 }
+function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
+  const { path, lang } = useApp();
+  const t = useText();
+  const settings = t("Настройки атмосферы|Налаштування атмосфери");
+  return (
+    <>
+      {mobile && path !== "/" && (
+        <LiquidKey onClick={() => go("/")}>
+          <House />
+          {t("На главную|На головну")}
+        </LiquidKey>
+      )}
+      {path !== "/map" && (
+        <LiquidKey
+          className="navbtn networkKey"
+          title={t("Карта знаний|Карта знань")}
+          aria-label={t("Карта знаний|Карта знань")}
+          onClick={openMap}
+        >
+          <Network />
+          <span>{t("Карта знаний|Карта знань")}</span>
+        </LiquidKey>
+      )}
+      <LiquidKey
+        className="navbtn contentsBtn"
+        onClick={() => panel("menu")}
+        aria-label={t("Оглавление|Зміст")}
+        aria-haspopup="dialog"
+      >
+        <IndexMark />
+        <span>{t("Оглавление|Зміст")}</span>
+      </LiquidKey>
+      {mobile && <MaterialsButton />}
+      {!mobile && <SearchKey />}
+      <LiquidKey
+        className="navbtn preferencesKey"
+        title={settings}
+        aria-label={settings}
+        aria-haspopup="dialog"
+        onClick={() => panel("settings")}
+      >
+        <Settings2 />
+        {mobile && <span>{settings}</span>}
+      </LiquidKey>
+      <div
+        className="lang"
+        role="group"
+        aria-label={t("Язык|Мова")}
+        data-lang={lang}
+      >
+        {mobile && (
+          <span>
+            <Languages />
+            {t("Язык|Мова")}
+          </span>
+        )}
+        {(["ru", "uk"] as const).map((l) => (
+          <LiquidKey
+            key={l}
+            lang={l}
+            title={l === "uk" ? "Українська" : "Русский"}
+            aria-pressed={lang === l}
+            onClick={() => useApp.setState({ lang: l })}
+          >
+            {l === "uk" ? "UA" : "RU"}
+          </LiquidKey>
+        ))}
+      </div>
+    </>
+  );
+}
+function SearchKey() {
+  const t = useText();
+  return (
+    <LiquidKey
+      className="navbtn search"
+      onClick={() => panel("search")}
+      aria-label={t("Поиск|Пошук")}
+      aria-haspopup="dialog"
+    >
+      <KeyIcon name="search" />
+      <span>{t("Поиск|Пошук")}</span>
+      <kbd>Ctrl K</kbd>
+    </LiquidKey>
+  );
+}
 export function Header() {
   const { path, section, topic, lesson, lang } = useApp();
   const t = useText();
   const bar = useRef<HTMLElement>(null);
+  const compact = useMedia(
+    "(max-width: 740px), (max-width: 960px) and (max-height: 510px)",
+  );
+  const navigation = useApp((s) => s.panel === "navigation");
+  useEffect(() => {
+    if (!compact && navigation) panel(null);
+  }, [compact, navigation]);
   useEffect(() => {
     const sync = () => bar.current?.classList.toggle("scrolled", scrollY > 4);
     sync();
@@ -79,7 +176,7 @@ export function Header() {
           ? section!.title
           : "К разделам|До розділів";
   return (
-    <header ref={bar}>
+    <header ref={bar} data-compact={compact}>
       <div className="wrap mast">
         <button
           aria-label="NeuroMath"
@@ -136,69 +233,27 @@ export function Header() {
           </div>
         )}
         <div className="headActions">
-          {path !== "/map" && (
-            <LiquidKey
-              className="navbtn networkKey"
-              title={t("Карта знаний|Карта знань")}
-              aria-label={t("Карта знаний|Карта знань")}
-              onClick={openMap}
-            >
-              <Network />
-              <span>{t("Карта знаний|Карта знань")}</span>
-            </LiquidKey>
-          )}
-          <LiquidKey
-            className="navbtn contentsBtn"
-            onClick={() => panel("menu")}
-            aria-label={t("Оглавление|Зміст")}
-            aria-haspopup="dialog"
-          >
-            <IndexMark />
-            <span>{t("Оглавление|Зміст")}</span>
-          </LiquidKey>
-          <LiquidKey
-            className="navbtn search"
-            onClick={() => panel("search")}
-            aria-label={t("Поиск|Пошук")}
-            aria-haspopup="dialog"
-          >
-            <KeyIcon name="search" />
-            <span>{t("Поиск|Пошук")}</span>
-            <kbd>Ctrl K</kbd>
-          </LiquidKey>
-          <LiquidKey
-            className="navbtn preferencesKey"
-            title={t("Настройки атмосферы|Налаштування атмосфери")}
-            aria-label={t("Настройки атмосферы|Налаштування атмосфери")}
-            aria-haspopup="dialog"
-            onClick={() => panel("settings")}
-          >
-            <Settings2 />
-          </LiquidKey>
-          <div
-            className="lang"
-            role="group"
-            aria-label={t("Язык|Мова")}
-            data-lang={lang}
-          >
-            {(["ru", "uk"] as const).map((l) => (
+          {compact ? (
+            <>
+              <SearchKey />
               <LiquidKey
-                key={l}
-                lang={l}
-                title={l === "uk" ? "Українська" : "Русский"}
-                aria-pressed={lang === l}
-                onClick={() => useApp.setState({ lang: l })}
+                className="navbtn burgerKey"
+                aria-haspopup="dialog"
+                aria-expanded={navigation}
+                aria-label={t("Меню")}
+                onClick={() => panel("navigation")}
               >
-                {l === "uk" ? "UA" : "RU"}
+                <Menu />
               </LiquidKey>
-            ))}
-          </div>
+            </>
+          ) : (
+            <NavigationLinks />
+          )}
         </div>
       </div>
     </header>
   );
 }
-
 function Contents() {
   const { section, path, url } = useApp();
   const t = useText();
@@ -604,11 +659,13 @@ export function Drawer() {
               <div>
                 <small>NeuroMath　/　{t("1 курс")}</small>
                 <h2 id="drawerTitle">
-                  {mode === "settings"
-                    ? t("Атмосфера")
-                    : mode === "menu"
-                      ? t("Оглавление|Зміст")
-                      : t("Поиск|Пошук")}
+                  {mode === "navigation"
+                    ? t("Меню")
+                    : mode === "settings"
+                      ? t("Атмосфера")
+                      : mode === "menu"
+                        ? t("Оглавление|Зміст")
+                        : t("Поиск|Пошук")}
                 </h2>
               </div>
               {mode === "menu" && <MaterialsButton menu />}
@@ -626,7 +683,11 @@ export function Drawer() {
                 <X />
               </LiquidKey>
             </div>
-            {mode === "settings" ? (
+            {mode === "navigation" ? (
+              <nav className="mobileNav" aria-labelledby="drawerTitle">
+                <NavigationLinks mobile />
+              </nav>
+            ) : mode === "settings" ? (
               <Settings />
             ) : mode === "menu" ? (
               <Contents />

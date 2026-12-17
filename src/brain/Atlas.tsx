@@ -1,4 +1,4 @@
-import { quietMotion, usePrefs } from "../app/preferences";
+import { quietMotion, useQuietMotion } from "../app/preferences";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
 import { KeyIcon } from "../app/KeyIcon";
@@ -43,7 +43,7 @@ export function Atlas() {
     mark(true);
     viewReady();
   }, []);
-  const off = usePrefs((s) => !s.effects);
+  const off = useQuietMotion();
   const [live, enable] = useState(false);
   const [launch, setLaunch] = useState(-1);
   const motion = useRef<(() => void) | null>(null);
@@ -64,6 +64,13 @@ export function Atlas() {
       y,
     );
   }
+  useLayoutEffect(() => {
+    if (off && launch >= 0) {
+      motion.current?.();
+      motion.current = null;
+      go(sections[launch].path);
+    }
+  }, [off, launch]);
   useLayoutEffect(() => {
     setLaunch(-1);
     return () => {
@@ -112,7 +119,7 @@ export function Atlas() {
         });
     }, root);
     return () => ctx.revert();
-  }, [path]);
+  }, [path, off]);
   const topic = topics[pilot];
   return (
     <div

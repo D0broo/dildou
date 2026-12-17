@@ -139,7 +139,10 @@
   }
 }
 .sky[data-stop="true"] .arbor {
-  animation-play-state: paused;
+  animation: none;
+}
+.sky[data-stop="true"] .signal {
+  display: none;
 }
 .cell:nth-of-type(even) .arbor {
   width: clamp(225px, min(26vw, 56cqh), 411px);
@@ -284,6 +287,24 @@
 .field:not(.vertical) .cell:nth-of-type(even) .caption {
   top: auto;
   bottom: calc(50% + var(--gap) * 0.905);
+}
+.field:not(.vertical):has(.cell:nth-of-type(3):last-child) .caption {
+  width: min(29vw, 430px);
+}
+.field:not(.vertical):has(.cell:nth-of-type(3):last-child) .cell {
+  --gap: clamp(99px, min(12vw, 22cqh), 182px);
+}
+@media (min-width: 961px) and (max-height: 720px) {
+  .graph .graphTop.wrap {
+    padding-block: 10px;
+    gap: 14px;
+  }
+  .graph .graphTop.wrap h1[data-long="true"] {
+    font-size: clamp(30px, 3.25vw, 40px);
+  }
+  .field:not(.vertical):has(.cell:nth-of-type(3):last-child) {
+    height: max(420px, 100cqh);
+  }
 }
 .field:not(.vertical) .cell::before {
   content: "";

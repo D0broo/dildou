@@ -180,7 +180,7 @@ void main(){
   vec3 marks=texture2D(motif,st).rgb;
   vec2 pos=st-.5;
   float gate=fract(length(pos)*2.34-time*.52+sin(atan(pos.y,pos.x)*3.)*.21);
-  float flash=pow(1.-gate,10.);
+  float flash=time<0.?0.:pow(1.-gate,10.);
   float grid=1.-smoothstep(.037,.099,length(fract(st*24.)-.5));
   base+=grid*mix(-.14,.18,ink);
   float strength=.10+key*.23+.47*heat;

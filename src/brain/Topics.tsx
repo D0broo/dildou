@@ -1,4 +1,4 @@
-import { quietMotion, usePrefs } from "../app/preferences";
+import { quietMotion, usePrefs, useQuietMotion } from "../app/preferences";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -29,6 +29,15 @@ export function Topics() {
     canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<ReturnType<typeof createGlobe> | null>(null);
   const flight = useRef<(() => void) | null>(null);
+  const destination = useRef("");
+  const quiet = useQuietMotion();
+  useLayoutEffect(() => {
+    if (quiet && flight.current) {
+      flight.current();
+      flight.current = null;
+      go(destination.current);
+    }
+  }, [quiet]);
   const [ready, mark] = useState(false);
   function dive(index: number) {
     const u = entries[index]?.[0];
@@ -39,6 +48,7 @@ export function Topics() {
     }
     const box =
       stage.current?.bounds(index) ?? canvas.current!.getBoundingClientRect();
+    destination.current = u;
     const power = usePrefs.getState().effects / 75;
     const effect = fracture(index, glyphs[index] ?? "∗", box);
     const clock = { progress: 0 };
