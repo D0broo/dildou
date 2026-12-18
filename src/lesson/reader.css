@@ -281,13 +281,18 @@
   box-shadow: 0 15px 64px #243d6212;
 }
 .study .heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   border: 0;
   margin: 0 0 24px;
   padding: 0;
 }
+.study .heading :is(h2, small) {
+  margin: 0;
+}
 .study h2 {
   font-size: clamp(24px, 2.5vw, 38px);
-  margin-top: 8px;
 }
 .study .advance {
   margin-top: 20px;
@@ -562,27 +567,22 @@
   gap: 13px;
   clip-path: var(--cut);
   padding: 10px 17px 10px 11px;
-  min-height: 74px;
-  min-width: 196px;
+  min-height: 60px;
 
   transition: transform 0.4s cubic-bezier(0.16, 0.78, 0.22, 1.12);
 }
 .pinText {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
   flex: 1 1 auto;
 }
 .pinText small {
-  display: flex;
-  gap: 7px;
   line-height: 1;
   font: 500 10px var(--mono);
   color: #47617b;
   letter-spacing: 0.07em;
-}
-.pinText small b {
-  color: #0075b5;
-  font-weight: 500;
 }
 .pinText strong {
   font-size: clamp(14px, 1.15vw, 18px);
@@ -608,13 +608,6 @@
 }
 .structureIcon rect:nth-child(4n + 1) {
   fill: #0aa0d8;
-}
-.pinFace > .lucide {
-  align-self: flex-start;
-  color: #43759d;
-  width: 16px;
-  height: 16px;
-  margin: 4px 0 0 5px;
 }
 .pin:is(:hover, :focus-visible) .structureIcon {
   transform: scale(1.12);
@@ -645,8 +638,8 @@
 }
 .reader[data-open="true"] .pinFace {
   min-width: 0;
-  min-height: 58px;
-  gap: 9px;
+  min-height: 50px;
+  gap: 7px;
   padding: 9px 12px;
   --notch: 10px;
 }
@@ -664,9 +657,6 @@
   width: 23px;
   height: 23px;
 }
-.reader[data-open="true"] .pinFace > .lucide {
-  display: none;
-}
 .reader[data-open="true"] .expandBio {
   margin-bottom: 6px;
 }
@@ -675,10 +665,10 @@
 }
 @media (min-width: 961px) and (max-width: 1190px) {
   .reader[data-open="true"] .pinStamp {
-    display: none;
+    width: 24px;
   }
   .reader[data-open="true"] .pinText strong {
-    font-size: 14px;
+    font-size: 12px;
   }
 }
 @media (max-width: 960px) {
@@ -699,9 +689,6 @@
     min-height: 56px;
     min-width: 0;
     --notch: 9px;
-  }
-  .pinFace > .lucide {
-    display: none;
   }
   .pinText strong,
   .reader[data-open="true"] .pinText strong {
@@ -747,17 +734,12 @@
     gap: 7px;
     min-height: 56px;
   }
-  .pinText small,
-  .reader[data-open="true"] .pinText small {
-    font-size: 9px;
+  .pinText {
     gap: 5px;
   }
   .pinText strong,
   .reader[data-open="true"] .pinText strong {
     font-size: 14px;
-  }
-  .reader[data-open="false"] .pin {
-    max-width: 56%;
   }
   .reader[data-open="false"] .pin1 {
     right: 0;
@@ -792,11 +774,6 @@
   .pinText strong,
   .reader[data-open="true"] .pinText strong {
     font-size: 13px;
-  }
-}
-@media (max-width: 365px) {
-  .reader .pin .pinStamp {
-    display: none;
   }
 }
 @media (min-width: 961px) {

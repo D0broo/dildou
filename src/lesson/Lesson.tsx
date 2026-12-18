@@ -18,7 +18,6 @@ import {
 } from "react";
 import katex from "katex";
 import {
-  ArrowUpRight,
   Box,
   ChartSpline,
   Expand,
@@ -413,14 +412,11 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
     "Разбор задачи|Розбір задачі",
     "Практика|Практика",
   ];
-  const parts = ["Дендриты|Дендрити", "Сома", "Аксон", "Синапсы|Синапси"];
   const tabs = ["База", "Теория|Теорія", "Разбор|Розбір", "Задачи|Задачі"];
   function heading(j: number) {
     return (
       <div id={"part" + j} className="heading">
-        <small>
-          0{j + 1} / {t(parts[j])}
-        </small>
+        <small>0{j + 1}</small>
         <h2>{t(names[j])}</h2>
       </div>
     );
@@ -533,13 +529,9 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                       <StructureIcon part={j} />
                     </span>
                     <span className="pinText">
-                      <small>
-                        <b>0{j + 1}</b> {t(parts[j])}
-                      </small>
-                      <strong>{t(name)}</strong>
+                      <small>0{j + 1}</small> <strong>{t(name)}</strong>
                     </span>
                     <span className="tabText">{t(tabs[j])}</span>
-                    <ArrowUpRight />
                   </span>
                 </button>
               ))}

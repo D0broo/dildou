@@ -19,6 +19,7 @@ import "./styles/scroll.css";
 import "./styles/atmosphere.css";
 import "./styles/responsive.css";
 import { listen } from "./app/sound";
+const Laboratory = lazy(() => import("./laboratory/Laboratory"));
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));
 function App() {
   useEffect(listen, []);
@@ -40,6 +41,10 @@ function App() {
               "Страница не найдена. На главную|Сторінку не знайдено. На головну",
             )}
           </LiquidKey>
+        ) : state === "LABORATORY" ? (
+          <Suspense fallback={null}>
+            <Laboratory />
+          </Suspense>
         ) : state === "KNOWLEDGE_MAP" ? (
           <Suspense fallback={null}>
             <Knowledge />

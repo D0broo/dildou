@@ -318,3 +318,4 @@ body .mobileNav .lang {
     display: none;
   }
 }
+body .mast .labEntry { width: 42px; padding-inline: 0; }

@@ -88,7 +88,9 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
   const before = pose(start.before),
     after = pose(source.getBoundingClientRect());
   const from = start.origin ?? anchors[part];
-  const destination = title.getBoundingClientRect();
+  const destination = (
+    title.querySelector("small") ?? title
+  ).getBoundingClientRect();
   const tx = destination.left + 4,
     ty = destination.top + 7;
   const tab = pose(pin.getBoundingClientRect());

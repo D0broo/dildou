@@ -292,17 +292,13 @@ body .reader .pin .pinStamp {
   color: inherit;
   clip-path: none;
 }
-body .reader .pin .pinText :is(small, b),
-body .reader .pin .pinFace > .lucide {
-  color: var(--brand-accent);
-}
-body .reader .pin[aria-pressed="true"] .pinText :is(small, b),
-body .reader .pin[aria-pressed="true"] .pinFace > .lucide {
-  color: inherit;
-}
 body .reader .pin .pinText small {
-  font-size: 10px;
+  color: var(--brand-accent);
+  font-size: 12px;
   letter-spacing: 0.025em;
+}
+body .reader .pin[aria-pressed="true"] .pinText small {
+  color: inherit;
 }
 body .reader[data-open="true"] .pin .pinFace {
   --key-pad: 9px;

@@ -28,6 +28,7 @@ import {
   Menu,
   House,
   Languages,
+  FlaskConical,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { go, panel, sections, topics, useApp, useText } from "../app/model";
@@ -64,6 +65,17 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
         <LiquidKey onClick={() => go("/")}>
           <House />
           {t("На главную|На головну")}
+        </LiquidKey>
+      )}
+      {path !== "/lab" && (
+        <LiquidKey
+          className="navbtn labEntry"
+          title={t("Лаборатория|Лабораторія")}
+          aria-label={t("Лаборатория|Лабораторія")}
+          onClick={() => go("/lab")}
+        >
+          <FlaskConical />
+          {mobile && <span>{t("Лаборатория|Лабораторія")}</span>}
         </LiquidKey>
       )}
       {path !== "/map" && (
@@ -162,19 +174,23 @@ export function Header() {
     localStorage.setItem("language", lang);
     document.title =
       t(
-        path === "/map"
-          ? "Карта знаний|Карта знань"
-          : lesson?.title || topic?.title || section?.title || "Мозг|Мозок",
+        path === "/lab"
+          ? "Лаборатория|Лабораторія"
+          : path === "/map"
+            ? "Карта знаний|Карта знань"
+            : lesson?.title || topic?.title || section?.title || "Мозг|Мозок",
       ) + " · NeuroMath";
   }, [lang, path]);
   const parent =
-    path === "/map"
-      ? "Назад"
-      : lesson
-        ? "К карте уроков|До карти уроків"
-        : topic
-          ? section!.title
-          : "К разделам|До розділів";
+    path === "/lab"
+      ? "На главную|На головну"
+      : path === "/map"
+        ? "Назад"
+        : lesson
+          ? "К карте уроков|До карти уроків"
+          : topic
+            ? section!.title
+            : "К разделам|До розділів";
   return (
     <header ref={bar} data-compact={compact}>
       <div className="wrap mast">
