@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="148" viewBox="0 0 840 148" role="img" aria-label="NeuroMath">
+  <title>NeuroMath</title>
+  <style>
+    .ink { fill: #e6edf3 }
+    .accent { fill: #6edbdc }
+    .signal { fill: #aefbff }
+    @media (prefers-reduced-motion: no-preference) {
+      .signal { animation: pulse 4s ease-in-out infinite both }
+      .second { animation-delay: .22s }
+      .third { animation-delay: .44s }
+      @keyframes pulse { 0%, 44%, 100% { opacity: 0 } 19%, 25% { opacity: 1 } }
+    }
+  </style>
+  <defs>
+    <pattern id="pixels" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="white"/>
+    </pattern>
+    <mask id="grid"><path fill="url(#pixels)" d="M0 0h90v80H0z"/></mask>
+  </defs>
+  <g transform="translate(133 34)" mask="url(#grid)">
+    <path class="ink" d="M20 0h20v70H30v10H20V70H10V60H0V20H10V10H20ZM20 20v10h10V20ZM10 40v10h10V40Z" fill-rule="evenodd"/>
+    <path class="accent" d="M50 0h20v10h10v10h10v40H80v10H70v10H60V70H50ZM60 20v10h10V20ZM70 40v10h10V40Z" fill-rule="evenodd"/>
+    <path class="signal" d="M20 50h10v10H20zM60 50h10v10H60z"/>
+    <path class="signal second" d="M30 30h10v20H30zM50 30h10v20H50z"/>
+    <path class="signal third" d="M20 10h10v10H20zM60 10h10v10H60z"/>
+  </g>
+  <g transform="translate(248 42.5) scale(9)" fill-rule="evenodd">
+    <g class="ink">
+      <path d="M0 0h1v1h1v1h1v1h1V0h1v7H4V4H3V3H2V2H1v5H0Z"/>
+      <path transform="translate(6)" d="M1 2h3v1h1v2H1v1h4v1H1V6H0V3h1ZM1 3v1h3V3Z"/>
+      <path transform="translate(12)" d="M0 2h1v4h3V2h1v5H1V6H0Z"/>
+      <path transform="translate(18)" d="M0 2h1v1h1V2h2v1h1v1H4V3H2v1H1v3H0Z"/>
+      <path transform="translate(24)" d="M1 2h3v1h1v3H4v1H1V6H0V3h1ZM1 3v3h3V3Z"/>
+    </g>
+    <g class="accent" transform="translate(30)">
+      <path d="M0 0h1v1h1v1h1V1h1V0h1v7H4V2H3v1H2V2H1v5H0Z"/>
+      <path transform="translate(6)" d="M1 2h3v1h1v4H1V6H0V5h1V4h3V3H1ZM1 5v1h3V5Z"/>
+      <path transform="translate(12)" d="M1 0h1v2h1v1H2v3h1v1H2V6H1V3H0V2h1Z"/>
+      <path transform="translate(16)" d="M0 0h1v3h1V2h2v1h1v4H4V3H2v1H1v3H0Z"/>
+    </g>
+  </g>
+</svg>
