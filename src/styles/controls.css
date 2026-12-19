@@ -61,7 +61,7 @@ summary {
   padding: 16px 22px;
   min-height: 49px;
 }
-:is(.entry, .sub, .piece strong):after {
+:is(.entry, .sub):after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -69,8 +69,7 @@ summary {
   width: 48%;
   background: linear-gradient(116deg, transparent 12%, #ffffff28, transparent 88%);
 }
-:is(.entry, .sub):enabled:hover:after,
-.piece[data-lit="true"] strong:after {
+:is(.entry, .sub):enabled:hover:after {
   animation: glaze 0.68s ease-out;
 }
 @keyframes glaze {

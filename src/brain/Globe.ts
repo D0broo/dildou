@@ -1,6 +1,9 @@
 import { pixelCap, usePrefs } from "../app/preferences";
+import { useApp } from "../app/model";
 import * as T from "three";
 import { shell } from "./Shell";
+import { globeContext } from "./globeCanvas";
+import { veins } from "./Puzzle";
 import { smooth, clamp } from "../app/motion";
 
 export function createGlobe(
@@ -12,26 +15,42 @@ export function createGlobe(
 ) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = new T.Scene();
-  const { group, tiles, clock, dispose } = shell(glyphs, enabled);
-  scene.add(group);
   const camera = new T.PerspectiveCamera(34, 1, 0.1, 16);
   camera.position.z = 4.18;
   camera.updateMatrixWorld();
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  const context = globeContext();
   const renderer = context
     ? new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
     : null;
   const draw2d = renderer ? null : canvas.getContext("2d");
-  let handle = 0;
+  const { group, tiles, clock, dispose } = shell(glyphs, enabled, !!renderer);
+  scene.add(group);
+  const stage = canvas.closest<HTMLElement>(".pieces")!;
+  let handle = 0,
+    inView = true,
+    paused = false,
+    disposed = false;
+  let rect: DOMRect | undefined;
+  let interactiveUntil = 0;
   function requestDraw() {
-    if (!handle) handle = requestAnimationFrame(frame);
+    if (!handle && !paused && !disposed) handle = requestAnimationFrame(frame);
+  }
+  function interact() {
+    interactiveUntil = performance.now() + 580;
+    requestDraw();
+  }
+  function invalidateRect() {
+    rect = undefined;
   }
   function resize() {
+    invalidateRect();
+    if (paused) return;
     requestDraw();
     const w = Math.round(
       canvas.clientWidth *
         Math.min(pixelCap[usePrefs.getState().quality], devicePixelRatio),
     );
+    if (!w || (canvas.width === w && canvas.height === w)) return;
     if (renderer) renderer.setSize(w, w, false);
     else canvas.width = canvas.height = w;
   }
@@ -49,7 +68,6 @@ export function createGlobe(
   const original = new T.Matrix4();
   let pendingMove: PointerEvent | null = null;
   const meshes = tiles.map((p) => p.mesh);
-  const stage = canvas.closest(".pieces")!;
   let pendingPick = -1,
     target = -1,
     over = -1,
@@ -62,10 +80,37 @@ export function createGlobe(
   let prevX = 0,
     prevY = 0,
     touchedAt = 0,
+    dragScale = 0,
     offsetX = 0,
     offsetY = 0;
-  const started = performance.now();
-  let last = started;
+  let last = 0,
+    elapsed = 0;
+  function syncVisibility() {
+    if (disposed) return;
+    const next = document.hidden || !inView || !!useApp.getState().panel;
+    if (next === paused) return;
+    paused = next;
+    stage.toggleAttribute("data-paused", paused);
+    invalidateRect();
+    if (paused) {
+      cancelAnimationFrame(handle);
+      handle = last = 0;
+      down = dragged = false;
+      velocity = 0;
+      pendingPick = -1;
+      leave();
+    } else resize();
+  }
+  const unwatchPanel = useApp.subscribe((s, old) => {
+    if (s.panel !== old.panel) syncVisibility();
+    if (s.lang !== old.lang) invalidateRect();
+  });
+  const visibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncVisibility();
+  });
+  visibility.observe(canvas);
+  syncVisibility();
   function resetMotion() {
     requestDraw();
     if (reduce.matches || !usePrefs.getState().effects) {
@@ -76,8 +121,8 @@ export function createGlobe(
   }
   reduce.addEventListener("change", resetMotion);
   function select(i: number) {
-    requestDraw();
     if (target === i) return;
+    requestDraw();
     target = i;
     const next = tiles[i]?.slot ?? -1;
     if (over === next) return;
@@ -93,12 +138,13 @@ export function createGlobe(
   }
   function highlight(slot: number) {
     pendingMove = null;
+    interact();
     if (slot >= 0) reset();
     select(slot < 0 ? -1 : tiles.findIndex((t) => t.slot === slot));
   }
   function hit(e: PointerEvent) {
-    requestDraw();
-    const b = canvas.getBoundingClientRect();
+    const b = (rect ??= canvas.getBoundingClientRect());
+    if (!b.width || !b.height) return;
     pointer.set(
       (2 * (e.clientX - b.left)) / b.width - 1,
       1 - (2 * (e.clientY - b.top)) / b.height,
@@ -126,40 +172,47 @@ export function createGlobe(
     );
   }
   function press(e: PointerEvent) {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || paused) return;
+    interact();
     pendingPick = -1;
     pendingMove = null;
     canvas.setPointerCapture(e.pointerId);
+    rect = canvas.getBoundingClientRect();
+    dragScale = 3 / Math.max(1, rect.width);
     hit(e);
     prevX = e.clientX;
     prevY = e.clientY;
+    touchedAt = e.timeStamp;
     down = true;
     dragged = false;
     home = false;
     velocity = 0;
   }
   function move(e: PointerEvent) {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || paused) return;
+    interact();
     if (!down) {
       pendingMove = e;
-      requestDraw();
       return;
     }
     const dx = e.clientX - prevX,
       dy = e.clientY - prevY;
     if (!dragged && Math.hypot(dx, dy) < 4) return;
-    dragged = true;
-    select(-1);
-    canvas.style.cursor = "grabbing";
-    velocity = (dx * 3) / canvas.clientWidth;
-    yaw += velocity;
-    pitch = Math.max(
-      -1.1,
-      Math.min(1.1, pitch + (dy * 3) / canvas.clientWidth),
-    );
+    if (!dragged) {
+      dragged = true;
+      select(-1);
+      canvas.style.cursor = "grabbing";
+    }
+    const delta = dx * dragScale;
+    const ms = Math.max(1, e.timeStamp - touchedAt);
+    // Keep release speed independent of the mouse polling rate.
+    velocity +=
+      ((delta * (1000 / 60)) / ms - velocity) * (1 - Math.exp(-ms / 32));
+    yaw += delta;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch + dy * dragScale));
     prevX = e.clientX;
     prevY = e.clientY;
-    touchedAt = performance.now();
+    touchedAt = e.timeStamp;
   }
   function finish(e: PointerEvent) {
     if (!down || !e.isPrimary) return;
@@ -170,7 +223,8 @@ export function createGlobe(
       e.type === "pointerup" && !dragged && enabled[over] ? over : -1;
     if (dragged || e.type === "pointercancel") leave();
     if (
-      performance.now() - touchedAt > 85 ||
+      e.type === "pointercancel" ||
+      e.timeStamp - touchedAt > 85 ||
       reduce.matches ||
       !usePrefs.getState().effects
     )
@@ -183,6 +237,7 @@ export function createGlobe(
   }
   function leave() {
     pendingMove = null;
+    invalidateRect();
     if (!down) {
       select(-1);
       offsetX = offsetY = 0;
@@ -200,54 +255,84 @@ export function createGlobe(
     const v = p.clone().applyMatrix4(group.matrixWorld).project(camera);
     return { x: (1 + v.x) / 2, y: (1 - v.y) / 2, z: v.z };
   }
+  // Project each border into the same scratch buffer on the Canvas 2D path.
+  const faces = draw2d
+    ? tiles.map((tile) => ({ tile, center: new T.Vector3() }))
+    : [];
+  // Bake the fine circuits once for software rendering.
+  const circuits = draw2d
+    ? glyphs.map((_, i) => {
+        const sheet = document.createElement("canvas");
+        sheet.width = sheet.height = 300;
+        const ink = sheet.getContext("2d")!;
+        ink.strokeStyle = "#9be5ff66";
+        ink.lineWidth = 1.3;
+        ink.fillStyle = "#b8faff";
+        for (const { line, fork, node } of veins(i)) {
+          ink.stroke(new Path2D(line + fork));
+          const [x, y] = node.split(" ").map(Number);
+          ink.fillRect(x - 2, y - 2, 4, 4);
+        }
+        return sheet;
+      })
+    : [];
+  const viewProjection = new T.Matrix4().multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse,
+  );
+  const mvp = new T.Matrix4(),
+    scratch = new T.Vector3();
   function fallback(c: CanvasRenderingContext2D) {
     const w = canvas.width;
     c.clearRect(0, 0, w, w);
-    const faces = tiles.map((tile) => ({
-      tile,
-      center: project(
-        tile.normal
-          .clone()
-          .applyQuaternion(tile.mesh.quaternion)
-          .add(tile.mesh.position),
-      ),
-    }));
+    for (const { tile, center } of faces)
+      center
+        .copy(tile.normal)
+        .applyMatrix4(tile.mesh.matrixWorld)
+        .applyMatrix4(viewProjection);
     faces.sort((a, b) => b.center.z - a.center.z);
+    const pale = c.createLinearGradient(0, 0, w * 0.55, w);
+    pale.addColorStop(0, "#fff");
+    pale.addColorStop(1, "#819eba");
+    const blue = c.createRadialGradient(
+      w * 0.33,
+      w * 0.28,
+      0,
+      w * 0.33,
+      w * 0.28,
+      w * 0.64,
+    );
+    blue.addColorStop(0, "#51c0ff");
+    blue.addColorStop(0.22, "#2a66a0");
+    blue.addColorStop(1, "#061831");
     for (const { tile, center } of faces) {
       const { mesh, slot, heat, normal } = tile;
-      if (normal.clone().applyQuaternion(group.quaternion).z < -0.24) continue;
-      const outline = new Path2D();
-      const pos = mesh.geometry.getAttribute("position");
-      for (
-        let i = pos.count - tile.outline.length * 18;
-        i < pos.count;
-        i += 18
-      ) {
-        const p = project(
-          new T.Vector3()
-            .fromBufferAttribute(pos, i)
-            .applyQuaternion(mesh.quaternion)
-            .add(mesh.position),
-        );
-        outline.lineTo(p.x * w, p.y * w);
+      if (scratch.copy(normal).applyQuaternion(group.quaternion).z < -0.24)
+        continue;
+      mvp.multiplyMatrices(viewProjection, mesh.matrixWorld);
+      c.beginPath();
+      for (const point of tile.border) {
+        scratch.copy(point).applyMatrix4(mvp);
+        c.lineTo((1 + scratch.x) * w * 0.5, (1 - scratch.y) * w * 0.5);
       }
-      outline.closePath();
-      const gradient = c.createLinearGradient(0, 0, w * 0.55, w);
-      gradient.addColorStop(0, enabled[slot] ? "#5798ce" : "#fff");
-      gradient.addColorStop(1, enabled[slot] ? "#0a264e" : "#819eba");
-      c.fillStyle = gradient;
-      c.fill(outline);
+      c.closePath();
+      c.fillStyle = enabled[slot] ? blue : pale;
+      c.fill();
       c.lineWidth = heat * 4 + 1.7;
       c.strokeStyle = heat > 0.2 ? "#0ecafc" : "#48648b";
-      c.stroke(outline);
+      c.stroke();
       if (slot >= 0) {
         c.save();
-        c.clip(outline);
+        c.clip();
+        const x = (1 + center.x) * w * 0.5,
+          y = (1 - center.y) * w * 0.5;
+        const size = w * 0.46;
+        c.drawImage(circuits[slot], x - size / 2, y - size / 2, size, size);
         c.font = "italic " + w * 0.07 + "px Georgia";
         c.fillStyle = enabled[slot] ? "white" : "#183359";
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillText(glyphs[slot], center.x * w, center.y * w);
+        c.fillText(glyphs[slot], x, y);
         c.restore();
       }
     }
@@ -273,18 +358,33 @@ export function createGlobe(
   }
   function frame(now: number) {
     handle = 0;
-    if (document.hidden || stage.hasAttribute("data-diving")) return;
+    if (paused || stage.hasAttribute("data-diving")) return;
     const { quality, effects } = usePrefs.getState();
     const still = reduce.matches || !effects;
     if (!still) requestDraw();
-    const dt = clamp((now - last) / 1000) * 60;
-    if (!still && dt < (quality === "eco" ? 1.85 : 0.78)) return;
+    const ms = last ? now - last : 1000 / 60;
+    const interactive =
+      down ||
+      pendingMove ||
+      home ||
+      Math.abs(velocity) > 0.001 ||
+      now < interactiveUntil;
+    // Only limit idle motion. A 144 Hz screen has just 6.94 ms between inputs.
+    if (
+      !still &&
+      elapsed > 1.2 &&
+      !interactive &&
+      ms < (quality === "eco" ? 30 : 13)
+    )
+      return;
+    const dt = Math.min(3, ms * 0.06);
     if (pendingMove) {
       hit(pendingMove);
       pendingMove = null;
     }
     last = now;
-    const t = still ? 0 : (now - started) / 1000;
+    elapsed = still ? 1.2 : elapsed + dt / 60;
+    const t = still ? 0 : elapsed;
     const ready = still ? 1 : smooth(0.02, 1.12, t);
     const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 3) * 0.125);
     if (home) {
@@ -327,7 +427,7 @@ export function createGlobe(
         tile.heat += tile.speed * step;
       }
       const heat = still ? 0 : clamp(tile.heat);
-      mesh.material.uniforms.heat.value = clamp(tile.heat);
+      tile.state.y = clamp(tile.heat);
       const arrival =
         still || t > 1.14
           ? 1
@@ -358,13 +458,22 @@ export function createGlobe(
       fallback(draw2d);
     }
   }
-  document.addEventListener("visibilitychange", requestDraw);
+  document.addEventListener("visibilitychange", syncVisibility);
+  window.addEventListener("scroll", invalidateRect, true);
+  window.addEventListener("resize", invalidateRect);
   return {
     reset,
     highlight,
     bounds,
     stop() {
-      document.removeEventListener("visibilitychange", requestDraw);
+      disposed = paused = true;
+      canvas.style.removeProperty("cursor");
+      document.removeEventListener("visibilitychange", syncVisibility);
+      window.removeEventListener("scroll", invalidateRect, true);
+      window.removeEventListener("resize", invalidateRect);
+      visibility.disconnect();
+      unwatchPanel();
+      delete stage.dataset.paused;
       cancelAnimationFrame(handle);
       unsub();
       reduce.removeEventListener("change", resetMotion);
@@ -376,6 +485,7 @@ export function createGlobe(
       canvas.removeEventListener("pointercancel", finish);
       canvas.removeEventListener("pointerleave", leave);
       dispose();
+      renderer?.resetState();
       renderer?.dispose();
     },
   };

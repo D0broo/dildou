@@ -122,6 +122,9 @@
   border: 0;
   animation-duration: 23s;
 }
+.pieces[data-paused] .orbitLines i {
+  animation-play-state: paused;
+}
 .orbitLines i:after {
   content: "";
   position: absolute;
@@ -229,7 +232,6 @@
 .piece[data-lit="true"] .leader,
 .piece[data-lit="true"] .leader:after {
   background: #00caff;
-  box-shadow: 0 0 9px #10cfff;
 }
 .spinTools {
   grid-row: 2;

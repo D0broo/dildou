@@ -11,7 +11,8 @@ export function Atmosphere() {
   useEffect(() => {
     const canvas = field.current!,
       c = canvas.getContext("2d")!;
-    const scene = canvas.parentElement!;
+    const terrain =
+      canvas.parentElement!.querySelector<HTMLElement>(".terrain")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0,
       w = 0,
@@ -44,8 +45,12 @@ export function Atmosphere() {
         phase: i * 2.39996,
       }),
     );
-    function draw() {
-      c.clearRect(0, 0, w, h);
+    const lines = Math.round((white ? 17 : 23) * speed);
+    const crestOffsets = new Float32Array(113);
+    const valleys = Float32Array.from(crestOffsets, (_, i) =>
+      white ? 0 : 0.148 * Math.sin((i / 112) * Math.PI),
+    );
+    function setStroke() {
       const flow = c.createLinearGradient(0, 0, w, 0);
       const color = night
         ? "105,194,252"
@@ -62,7 +67,13 @@ export function Atmosphere() {
         );
       }
       c.strokeStyle = flow;
-      const lines = Math.round((white ? 17 : 23) * speed);
+    }
+    function draw() {
+      c.clearRect(0, 0, w, h);
+      for (let i = 0; i <= 112; i++) {
+        const q = i / 112;
+        crestOffsets[i] = Math.sin(q * 33 + 0.38 * time) * 0.008 + valleys[i];
+      }
       energy *= 0.92;
       windX *= 0.85;
       windY *= 0.85;
@@ -76,10 +87,10 @@ export function Atmosphere() {
           const crest =
             Math.sin(phase) * 0.038 +
             Math.cos(q * 21 - 0.32 * time + 0.95 * depth) * 0.022 +
-            Math.sin(q * 33 + 0.38 * time) * 0.008;
+            crestOffsets[i];
           const valley = white
             ? 0.17 * Math.sin(q * 5.8 + 0.34 * time + depth * 0.82)
-            : 0.148 * Math.sin(q * Math.PI);
+            : 0;
           const level =
             h *
               ((white ? 0.676 : 0.46) +
@@ -88,10 +99,18 @@ export function Atmosphere() {
                 crest) +
             y * 19 * depth +
             x * (q - 0.5) * 23;
-          const distance = Math.hypot(q * w - mx, level - my);
-          const wave = Math.max(0, 1 - distance / 210) ** 2 * energy * strength;
+          const px = q * w;
+          const dx = px - mx,
+            dy = level - my;
+          const squared = dx * dx + dy * dy;
+          if (energy < 0.0001 || squared >= 210 * 210) {
+            c.lineTo(px, level);
+            continue;
+          }
+          const distance = Math.sqrt(squared);
+          const wave = (1 - distance / 210) ** 2 * energy * strength;
           c.lineTo(
-            q * w,
+            px,
             level + wave * (19 * Math.sin(distance * 0.048 - time * 4) + windY),
           );
         }
@@ -160,20 +179,14 @@ export function Atmosphere() {
       c.globalAlpha = 1;
     }
     function tick(now: number) {
-      if (document.hidden || reduce.matches) return;
       frame = requestAnimationFrame(tick);
-      if (
-        now - prev < (white ? 46 : 33) / Math.sqrt(speed) ||
-        useApp.getState().panel
-      )
-        return;
+      if (now - prev < (white ? 46 : 33) / Math.sqrt(speed)) return;
       time += Math.min(0.08, (now - prev) / 1000) * (0.45 + 0.55 * strength);
       prev = now;
       if (Math.abs(aimX - x) + Math.abs(aimY - y) > 0.001) {
         x += (aimX - x) * 0.075;
         y += (aimY - y) * 0.075;
-        scene.style.setProperty("--px", (-x * 17).toFixed(2) + "px");
-        scene.style.setProperty("--py", (-y * 10).toFixed(2) + "px");
+        terrain.style.translate = `${(-x * 17).toFixed(2)}px ${(-y * 10).toFixed(2)}px`;
       }
       draw();
     }
@@ -189,30 +202,39 @@ export function Atmosphere() {
       aimX = ((mx / w) * 2 - 1) * strength;
       aimY = ((my / h) * 2 - 1) * strength;
     }
-    function reset() {
+    function syncAnimation() {
       cancelAnimationFrame(frame);
+      if (!quietMotion() && !document.hidden && !useApp.getState().panel)
+        frame = requestAnimationFrame(tick);
+    }
+    function reset() {
       w = innerWidth;
       h = innerHeight;
       const dpr = Math.min(devicePixelRatio, pixelCap[quality]);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!quietMotion()) draw();
-      scene.style.setProperty("--px", "0px");
-      scene.style.setProperty("--py", "0px");
-      if (effects && !document.hidden && !reduce.matches)
-        frame = requestAnimationFrame(tick);
+      if (!quietMotion()) {
+        setStroke();
+        draw();
+      }
+      terrain.style.translate = "0px 0px";
+      syncAnimation();
     }
     reset();
+    const unsubscribe = useApp.subscribe((s, old) => {
+      if (s.panel !== old.panel) syncAnimation();
+    });
     window.addEventListener("resize", reset);
     window.addEventListener("pointermove", move);
-    document.addEventListener("visibilitychange", reset);
+    document.addEventListener("visibilitychange", syncAnimation);
     reduce.addEventListener("change", reset);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", reset);
       window.removeEventListener("pointermove", move);
-      document.removeEventListener("visibilitychange", reset);
+      unsubscribe();
+      document.removeEventListener("visibilitychange", syncAnimation);
       reduce.removeEventListener("change", reset);
     };
   }, [white, night, quality, effects]);

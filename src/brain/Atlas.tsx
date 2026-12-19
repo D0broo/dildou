@@ -3,6 +3,7 @@ import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
 import { KeyIcon } from "../app/KeyIcon";
 import { Topics } from "./Topics";
+import { globeContext } from "./globeCanvas";
 import { ingress } from "./ingress";
 import { Wiring } from "./Puzzle";
 import {
@@ -83,10 +84,7 @@ export function Atlas() {
     const m = matchMedia("(prefers-reduced-motion: reduce), (hover:none)");
     const update = () => {
       mark(false);
-      const interactive =
-        !off &&
-        !m.matches &&
-        !!document.createElement("canvas").getContext("webgl2");
+      const interactive = !off && !m.matches && !!globeContext();
       enable(interactive);
       if (!interactive && useApp.getState().state === "BRAIN_OVERVIEW") {
         const image = root.current?.querySelector("img");

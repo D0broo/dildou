@@ -12,6 +12,7 @@ import gsap from "gsap";
 import { useApp, useText, go, sections, topics } from "../app/model";
 import { fracture } from "./Fracture";
 import type { createGlobe } from "./Globe";
+import { globeCanvas } from "./globeCanvas";
 import "./topics.css";
 
 export function Topics() {
@@ -26,7 +27,7 @@ export function Topics() {
       : ["Δ", "Σ", "→", "i", "∥", "⌀", "λ"];
   const [active, setActive] = useState(-1);
   const root = useRef<HTMLDivElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null);
+    orb = useRef<HTMLDivElement>(null);
   const stage = useRef<ReturnType<typeof createGlobe> | null>(null);
   const flight = useRef<(() => void) | null>(null);
   const destination = useRef("");
@@ -47,7 +48,7 @@ export function Topics() {
       return;
     }
     const box =
-      stage.current?.bounds(index) ?? canvas.current!.getBoundingClientRect();
+      stage.current?.bounds(index) ?? orb.current!.getBoundingClientRect();
     destination.current = u;
     const power = usePrefs.getState().effects / 75;
     const effect = fracture(index, glyphs[index] ?? "∗", box);
@@ -92,11 +93,13 @@ export function Topics() {
   }
   useEffect(() => {
     let cancelled = false;
+    const canvas = globeCanvas();
+    orb.current!.appendChild(canvas);
     import("./Globe")
       .then(({ createGlobe }) => {
         if (cancelled) return;
         stage.current = createGlobe(
-          canvas.current!,
+          canvas,
           glyphs,
           entries.map(([url]) => !!topics[url]),
           setActive,
@@ -112,6 +115,8 @@ export function Topics() {
       cancelled = true;
       stage.current?.stop();
       stage.current = null;
+      canvas.remove();
+      canvas.width = canvas.height = 1;
     };
   }, [section]);
   useLayoutEffect(
@@ -167,13 +172,12 @@ export function Topics() {
         <h1>{t(section!.title)}</h1>
       </div>
       <div className="pieces" ref={root}>
-        <div className="orb" data-ready={ready}>
+        <div className="orb" data-ready={ready} ref={orb}>
           <div className="orbitLines" aria-hidden>
             <i />
             <i />
             <i />
           </div>
-          <canvas className="globe" aria-hidden ref={canvas} />
         </div>
         <div className="topicColumn left">{buttons.slice(0, split)}</div>
         <div className="topicColumn right">{buttons.slice(split)}</div>

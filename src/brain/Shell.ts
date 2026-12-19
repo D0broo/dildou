@@ -1,5 +1,6 @@
 import { indexSurface, acceleratedRaycast } from "./picking";
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { veins } from "./Puzzle";
 
 const columns = 8;
@@ -57,7 +58,8 @@ function edge(col: number, row: number) {
 
 function build(col: number, row: number) {
   const outline = edge(col, row);
-  const points: number[] = [],
+  const indices: number[] = [],
+    points: number[] = [],
     uv: number[] = [],
     levels: number[] = [];
   const add = (a: T.Vector2, scale = 1, depth = 1, level = 0) => {
@@ -67,7 +69,16 @@ function build(col: number, row: number) {
     points.push(p.x, p.y, p.z);
     uv.push(0.5 + a.x * 0.69, 0.5 + a.y * 0.69);
     levels.push(level);
+    return levels.length - 1;
   };
+  const front = new Map<T.Vector2, number>();
+  function vertex(p: T.Vector2) {
+    const existing = front.get(p);
+    if (existing !== undefined) return existing;
+    const i = add(p, 0.951);
+    front.set(p, i);
+    return i;
+  }
   function triangle(a: T.Vector2, b: T.Vector2, c: T.Vector2) {
     const u = a.distanceToSquared(b),
       v = b.distanceToSquared(c),
@@ -80,9 +91,7 @@ function build(col: number, row: number) {
       triangle(s, mid, r);
       triangle(mid, t, r);
     } else {
-      add(a, 0.951);
-      add(b, 0.951);
-      add(c, 0.951);
+      indices.push(vertex(a), vertex(b), vertex(c));
     }
   }
   for (const [a, b, c] of T.ShapeUtils.triangulateShape(outline, []))
@@ -94,31 +103,50 @@ function build(col: number, row: number) {
     [0.986, 0.953, 3],
     [0.986, 0.856, 4],
   ];
-  for (let j = 0; j < outline.length; j++) {
-    const a = outline[j],
-      b = outline[(j + 1) % outline.length];
+  const rim = outline.map((p) => layers.map(([s, d, f]) => add(p, s, d, f)));
+  for (let j = 0; j < rim.length; j++) {
+    const a = rim[j],
+      b = rim[(j + 1) % rim.length];
     for (const k of [0, 2, 3]) {
-      const [s, d, f] = layers[k],
-        [s2, d2, f2] = layers[k + 1];
-      add(a, s, d, f);
-      add(a, s2, d2, f2);
-      add(b, s2, d2, f2);
-      add(a, s, d, f);
-      add(b, s2, d2, f2);
-      add(b, s, d, f);
+      indices.push(a[k], a[k + 1], b[k + 1], a[k], b[k + 1], b[k]);
     }
   }
   const geometry = new T.BufferGeometry();
+  geometry.setIndex(indices);
   geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
   geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
   geometry.setAttribute("level", new T.Float32BufferAttribute(levels, 1));
-  return { geometry, outline };
+  geometry.setAttribute(
+    "piece",
+    new T.BufferAttribute(
+      new Float32Array(levels.length).fill((row + 2) * columns + col),
+      1,
+    ),
+  );
+  const border = rim.map(([i]) => new T.Vector3().fromArray(points, i * 3));
+  return { geometry, border };
 }
 
-function etching(index: number, glyph: string) {
+function atlas(glyphs: string[]) {
   const design = document.createElement("canvas");
-  design.width = design.height = 512;
+  design.width = 4 * 512;
+  design.height = 2 * 512;
   const c = design.getContext("2d")!;
+  for (const [i, glyph] of ["", ...glyphs].entries()) {
+    c.save();
+    c.translate((i % 4) * 512, Math.floor(i / 4) * 512);
+    c.beginPath();
+    c.rect(0, 0, 512, 512);
+    c.clip();
+    etching(c, Math.max(0, i - 1), glyph);
+    c.restore();
+  }
+  const tex = new T.CanvasTexture(design);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function etching(c: CanvasRenderingContext2D, index: number, glyph: string) {
   c.scale(512 / 300, 512 / 300);
   c.fillStyle = "black";
   c.fillRect(0, 0, 300, 300);
@@ -140,31 +168,50 @@ function etching(index: number, glyph: string) {
     c.fillStyle = "#0000ff";
     c.fillText(glyph, 150, 171);
   }
-  const tex = new T.CanvasTexture(design);
-  tex.anisotropy = 4;
-  return tex;
+}
+
+// Geometry and hit-test trees do not depend on the selected subject.
+const surfaces: ReturnType<typeof build>[] = [];
+function surface(col: number, row: number) {
+  const id = (row + 2) * columns + col;
+  return (surfaces[id] ??= build(col, row));
 }
 
 const vertexShader = `
-attribute float level;
+attribute float level,piece;
+uniform mat4 poses[40];
+uniform vec3 marksByTile[40];
+flat varying vec3 tile;
 varying float band;
 varying vec2 st;
 varying vec3 normalCam;
 void main(){
   st=uv;
   band=level;
-  normalCam=normalMatrix*normalize(position);
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  mat4 pose=poses[int(piece)];
+  tile=marksByTile[int(piece)];
+  normalCam=normalMatrix*(mat3(pose)*normalize(position));
+  gl_Position=projectionMatrix*(modelViewMatrix*(pose*vec4(position,1.)));
 }`;
 const fragmentShader = `
 varying float band;
 varying vec2 st;
 varying vec3 normalCam;
+flat varying vec3 tile;
 uniform sampler2D motif;
-uniform float time,heat,ink,key;
+uniform float time;
 void main(){
-  vec3 n=normalize(normalCam);
   vec3 light=normalize(vec3(-.45,.73,.55));
+  float heat=tile.y;
+  if(band>.5) {
+    float angle=dot(normalize(cross(dFdx(normalCam),dFdy(normalCam))),light);
+    vec3 edge=band<1.5?mix(vec3(.48,.62,.75),vec3(1.),.68+angle*.31):mix(vec3(.36,.53,.71),vec3(.065,.14,.25),smoothstep(2.,4.,band));
+    edge+=.13*cos(band*14.)+.1*angle;
+    gl_FragColor=vec4(edge+heat*vec3(.02,.34,.53),1.);
+    return;
+  }
+  float ink=tile.z,key=step(.5,tile.x);
+  vec3 n=normalize(normalCam);
   float d=dot(n,light);
   float rim=pow(1.-abs(n.z),3.);
   float shine=pow(max(dot(n,normalize(vec3(-.38,.55,1.))),0.),20.);
@@ -177,9 +224,12 @@ void main(){
   vec3 base=mix(silver,navy,ink);
   base+=vec3(.011,.098,.14)*heat;
   base+=(seed-.5)*.026;
-  vec3 marks=texture2D(motif,st).rgb;
+  vec2 cell=vec2(mod(tile.x,4.),1.-floor(tile.x/4.));
+  vec3 marks=texture2D(motif,(cell+st)*vec2(.25,.5)).rgb;
   vec2 pos=st-.5;
-  float gate=fract(length(pos)*2.34-time*.52+sin(atan(pos.y,pos.x)*3.)*.21);
+  float radius=length(pos);
+  float s=pos.y/max(radius,.00001);
+  float gate=fract(radius*2.34-time*.52+s*(3.-4.*s*s)*.21);
   float flash=time<0.?0.:pow(1.-gate,10.);
   float grid=1.-smoothstep(.037,.099,length(fract(st*24.)-.5));
   base+=grid*mix(-.14,.18,ink);
@@ -189,16 +239,10 @@ void main(){
   base=mix(base,vec3(.68,1.,1.),marks.r*flash*(.38+ink+heat));
   base=mix(base,vec3(.08,.71,1.),marks.g*(.52+heat));
   base=mix(base,mix(vec3(.145,.26,.403),vec3(1.),ink),marks.b);
-  if(band>.5) {
-    float angle=dot(normalize(cross(dFdx(normalCam),dFdy(normalCam))),light);
-    base=band<1.5?mix(vec3(.48,.62,.75),vec3(1.),.68+angle*.31):mix(vec3(.36,.53,.71),vec3(.065,.14,.25),smoothstep(2.,4.,band));
-    base+=.13*cos(band*14.)+.1*angle;
-    base+=heat*vec3(.02,.34,.53);
-  }
   gl_FragColor=vec4(base,1.);
 }`;
 
-export function shell(glyphs: string[], enabled: boolean[]) {
+export function shell(glyphs: string[], enabled: boolean[], webgl: boolean) {
   const slots =
     glyphs.length === 4
       ? [
@@ -231,15 +275,13 @@ export function shell(glyphs: string[], enabled: boolean[]) {
   );
   group.add(core);
   const clock = { value: 0 };
-  const textures = [
-    etching(0, ""),
-    ...glyphs.map((glyph, i) => etching(i, glyph)),
-  ];
+  const selection = new T.MeshBasicMaterial({ side: T.DoubleSide });
   const tiles: {
-    mesh: T.Mesh<T.BufferGeometry, T.ShaderMaterial>;
+    mesh: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>;
     normal: T.Vector3;
     slot: number;
-    outline: T.Vector2[];
+    border: T.Vector3[];
+    state: T.Vector3;
     heat: number;
     speed: number;
   }[] = [];
@@ -248,33 +290,42 @@ export function shell(glyphs: string[], enabled: boolean[]) {
       const slot = slots.findIndex(
         ([x, y]) => (x + columns) % columns === col && y === row,
       );
-      const { geometry, outline } = build(col, row);
-      const mat = new T.ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        side: T.DoubleSide,
-        uniforms: {
-          motif: { value: textures[slot + 1] },
-          key: { value: slot >= 0 ? 1 : 0 },
-          heat: { value: 0 },
-          ink: { value: enabled[slot] ? 1 : 0 },
-          time: clock,
-        },
-      });
-      const mesh = new T.Mesh(indexSurface(geometry), mat);
+      const { geometry, border } = surface(col, row);
+      const mesh = new T.Mesh(indexSurface(geometry), selection);
+      mesh.visible = false;
       mesh.raycast = acceleratedRaycast;
       const normal = direction(col, row);
       group.add(mesh);
-      tiles.push({ mesh, normal, slot, outline, heat: 0, speed: 0 });
+      const state = new T.Vector3(slot + 1, 0, enabled[slot] ? 1 : 0);
+      tiles.push({ mesh, normal, slot, border, state, heat: 0, speed: 0 });
     }
+  // Picking keeps the individual BVHs. The GPU receives one indexed shell
+  // and follows the same local matrices, including the lifted tile.
+  let batch: T.Mesh<T.BufferGeometry, T.ShaderMaterial> | undefined;
+  if (webgl) {
+    const geometry = mergeGeometries(tiles.map((t) => t.mesh.geometry));
+    const material = new T.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      side: T.DoubleSide,
+      uniforms: {
+        motif: { value: atlas(glyphs) },
+        poses: { value: tiles.map((t) => t.mesh.matrix) },
+        marksByTile: { value: tiles.map((t) => t.state) },
+        time: clock,
+      },
+    });
+    batch = new T.Mesh(geometry, material);
+    batch.frustumCulled = false;
+    group.add(batch);
+  }
   function dispose() {
     core.geometry.dispose();
     core.material.dispose();
-    for (const t of textures) t.dispose();
-    for (const { mesh } of tiles) {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-    }
+    selection.dispose();
+    batch?.material.uniforms.motif.value.dispose();
+    batch?.material.dispose();
+    batch?.geometry.dispose();
   }
   return { group, tiles, clock, dispose };
 }

@@ -47,14 +47,20 @@ function surface(index: number, glyph: string) {
   ]);
   ink.textAlign = "center";
   ink.font = "italic 78px Georgia";
+  // Reuse the stationary surface while the pulses travel across it.
+  const base = document.createElement("canvas");
+  base.width = base.height = sheet.width;
+  const bg = base.getContext("2d")!;
+  bg.scale(3, 3);
+  bg.fillStyle = gradient;
+  bg.fillRect(0, 0, 300, 300);
+  bg.fillStyle = "#cdedff99";
+  for (let x = 0; x < 300; x += 19)
+    for (let y = 0; y < 300; y += 19) bg.fillRect(x, y, 1.45, 1.45);
+  bg.fillStyle = "#ffffff1a";
+  bg.fill(new Path2D("M0 0H300L0 174ZM300 110L20 300H300Z"));
   return (time: number, split: number) => {
-    ink.fillStyle = gradient;
-    ink.fillRect(0, 0, 300, 300);
-    ink.fillStyle = "#cdedff99";
-    for (let x = 0; x < 300; x += 19)
-      for (let y = 0; y < 300; y += 19) ink.fillRect(x, y, 1.45, 1.45);
-    ink.fillStyle = "#ffffff1a";
-    ink.fill(new Path2D("M0 0H300L0 174ZM300 110L20 300H300Z"));
+    ink.drawImage(base, 0, 0, 300, 300);
     for (const [i, path] of lines.entries()) {
       ink.strokeStyle = i % 2 ? "#92ddffa1" : "#b4eeffe6";
       ink.lineWidth = i % 2 ? 0.66 : 1;
@@ -136,6 +142,15 @@ export function fracture(index: number, glyph: string, box: DOMRect) {
     );
     return parent < 0 ? i : parent;
   });
+  const moving = pieces.map((p) => ({
+    ...p,
+    distance: Math.hypot(p.x, p.y),
+    tx: 0,
+    ty: 0,
+    size: 1,
+    angle: 0,
+    visible: true,
+  }));
   const initialAngle = -0.075;
   const startWidth = box.width;
   const x0 = box.x + box.width / 2,
@@ -153,7 +168,6 @@ export function fracture(index: number, glyph: string, box: DOMRect) {
         (focus - startWidth) * smooth(0, 0.56, t) +
         focus * (0.3 * split + (1.7 + 0.9 * power) * rush)) /
       300;
-    const sheet = image(t, smooth(0.26, 0.55, t));
     c.clearRect(0, 0, w, h);
     c.save();
     c.fillStyle = night ? "#08182d" : "#fbfdff";
@@ -173,33 +187,39 @@ export function fracture(index: number, glyph: string, box: DOMRect) {
       c.fill(shape);
       c.translate(0, -14 + 9.5 * smooth(0, 0.19, t));
       c.clip(shape);
-      c.drawImage(sheet, 0, 0, 300, 300);
+      c.drawImage(image(t, 0), 0, 0, 300, 300);
       c.lineWidth = 3;
       c.strokeStyle = "#fff";
       c.stroke(shape);
       c.restore();
       return;
     }
-    const moving = pieces.map((p) => {
+    let visible = false;
+    for (const p of moving) {
       const breakaway = smooth(0.18 + p.phase * 0.12, 0.6 + p.phase * 0.11, t);
-      const d = Math.hypot(p.x, p.y);
       const drift =
-        1 + breakaway * (0.25 + 0.2 * p.phase) + rush * (0.5 + 125 / d);
-      return {
-        ...p,
-        tx: p.x * drift,
-        ty: p.y * drift,
-        angle: p.spin * (breakaway * 0.16 + rush * 0.92),
-        size: 1 + p.z * (breakaway * 0.14 + rush * 0.28),
-      };
-    });
-    c.globalAlpha = alpha * split * (1 - smooth(0.59, 0.81, t));
+        1 +
+        breakaway * (0.25 + 0.2 * p.phase) +
+        rush * (0.5 + 125 / p.distance);
+      p.tx = p.x * drift;
+      p.ty = p.y * drift;
+      p.angle = p.spin * (breakaway * 0.16 + rush * 0.92);
+      p.size = 1 + p.z * (breakaway * 0.14 + rush * 0.28);
+      const margin = 32 * p.size;
+      p.visible =
+        center < 1 ||
+        (Math.abs(p.tx) <= w / (2 * scale) + margin &&
+          Math.abs(p.ty) <= h / (2 * scale) + margin);
+      visible ||= p.visible;
+    }
+    if (!visible) {
+      c.restore();
+      return;
+    }
+    const linkAlpha = alpha * split * (1 - smooth(0.59, 0.81, t));
+    c.globalAlpha = linkAlpha;
     for (const [i, p] of moving.entries()) {
-      if (
-        Math.abs(p.tx) > (w / scale) * 0.5 + 40 ||
-        Math.abs(p.ty) > (h / scale) * 0.5 + 40
-      )
-        continue;
+      if (!linkAlpha || !p.visible) continue;
       const link = new Path2D();
       const parent = moving[parents[i]];
       const dx = p.tx - parent.tx,
@@ -223,8 +243,10 @@ export function fracture(index: number, glyph: string, box: DOMRect) {
       c.stroke(link);
       c.setLineDash([]);
     }
+    const sheet = image(t, smooth(0.26, 0.55, t));
     c.globalAlpha = alpha;
     for (const p of moving) {
+      if (!p.visible) continue;
       c.save();
       c.translate(p.tx, p.ty);
       c.rotate(p.angle);
@@ -237,11 +259,7 @@ export function fracture(index: number, glyph: string, box: DOMRect) {
       c.restore();
     }
     for (const p of moving) {
-      if (
-        Math.abs(p.tx) > (w / scale) * 0.5 + 40 ||
-        Math.abs(p.ty) > (h / scale) * 0.5 + 40
-      )
-        continue;
+      if (!p.visible) continue;
       c.save();
       c.translate(p.tx, p.ty);
       c.rotate(p.angle);

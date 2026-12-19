@@ -46,7 +46,6 @@ body:has(main:is([data-state="LESSON_OVERLAY"], [data-state="NEURAL_GRAPH"])) {
 .terrain {
   background: center/100% 100% no-repeat url("/firn.webp");
   animation: valley 13s ease-in-out infinite alternate;
-  translate: var(--px, 0) var(--py, 0);
 }
 .veil {
   inset: -12%;
