@@ -38,18 +38,33 @@ function chip(index: number) {
   return tile;
 }
 
+function cloud(color: string) {
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 256;
+  const c = tile.getContext("2d")!;
+  const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, color);
+  g.addColorStop(1, "#f2faff00");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 256, 256);
+  return tile;
+}
+let textures: HTMLCanvasElement[] | undefined;
+let clouds: HTMLCanvasElement[] | undefined;
+
 export function chapterFlight(
   root: HTMLElement,
   direction: -1 | 1,
   change: () => void,
   finish: () => void,
 ) {
-  const { canvas, c, w, h } = layer("chapterFlight");
+  const { canvas, c, w, h } = layer("chapterFlight", true);
   if (direction === 1) {
     c.translate(w, 0);
     c.scale(-1, 1);
   }
-  const tiles = Array.from({ length: 7 }, (_, i) => chip(i));
+  const tiles = (textures ??= Array.from({ length: 7 }, (_, i) => chip(i)));
+  const fog = (clouds ??= [cloud("#bddaf5bf"), cloud("#ffffffbd")]);
   const clock = { t: 0 };
   const cols = w < 700 ? 4 : 7,
     rows = w < 700 ? 8 : 6;
@@ -61,7 +76,14 @@ export function chapterFlight(
       248,
       Math.min(w / cols, h / rows) * (1.09 + 0.52 * seed),
     );
-    return { row, col, seed, size, tex: tiles[(i + row * 3) % 7] };
+    const wait = (col / cols) * 0.36 + 0.057 * Math.sin(row + col * 0.8);
+    const fragments = Array.from({ length: 64 }, (_, i) => ({
+      a: i % 8,
+      b: Math.floor(i / 8),
+      offset: 0.37 * Math.sin(i * 32 + col) - 0.18,
+      drift: size * 0.91 * Math.sin(18 * i + seed),
+    }));
+    return { row, wait, seed, size, fragments, tex: tiles[(i + row * 3) % 7] };
   }).sort((a, b) => a.size - b.size);
   function draw() {
     const t = clock.t;
@@ -75,14 +97,16 @@ export function chapterFlight(
       const x = center + w * 0.4 * Math.sin(k * 19 + t * 1.6);
       const y = h * (0.5 + 0.49 * Math.sin(k * 23 + t));
       const radius = (0.28 + 0.09 * Math.sin(k)) * Math.max(w, h);
-      const g = c.createRadialGradient(x, y, 0, x, y, radius);
-      g.addColorStop(0, k % 3 ? "#ffffffbd" : "#bddaf5bf");
-      g.addColorStop(1, "#f2faff00");
-      c.fillStyle = g;
-      c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+      if (x + radius < 0 || x - radius > w) continue;
+      c.drawImage(
+        fog[k % 3 ? 1 : 0],
+        x - radius,
+        y - radius,
+        radius * 2,
+        radius * 2,
+      );
     }
-    for (const { row, col, seed, size, tex } of pieces) {
-      const wait = (col / cols) * 0.36 + 0.057 * Math.sin(row + col * 0.8);
+    for (const { row, wait, seed, size, fragments, tex } of pieces) {
       const u = clamp((t - wait) / 0.675);
       if (u <= 0 || u >= 1) continue;
       const dissolve = smooth(0.47 + seed * 0.095, 0.98, u);
@@ -90,7 +114,7 @@ export function chapterFlight(
       const y =
         (h * (row + 0.5)) / rows +
         size * (0.32 * seed + 0.28 * Math.sin(6 * u + row));
-      if (x > w + size || x < -size) continue;
+      if (dissolve >= 1 || x > w + size || x < -size) continue;
       c.save();
       c.translate(x, y);
       c.rotate(seed * (u * 2.2 - 0.4) + 0.13 * row);
@@ -100,17 +124,12 @@ export function chapterFlight(
       if (dissolve < 0.04) c.drawImage(tex, -size / 2, -size / 2, size, size);
       else {
         const n = 8;
-        for (let i = 0; i < n * n; i++) {
-          const a = i % n,
-            b = Math.floor(i / n);
-          const d = clamp(
-            dissolve * 1.54 + 0.37 * Math.sin(i * 32 + col) - 0.18,
-          );
+        for (const { a, b, offset, drift } of fragments) {
+          const d = clamp(dissolve * 1.54 + offset);
           if (d >= 1) continue;
           const s = (size / n) * (1 - d * 0.9);
           const px = (a / n - 0.5) * size + d * size * 1.46;
-          const py =
-            (b / n - 0.5) * size + d * size * 0.91 * Math.sin(18 * i + seed);
+          const py = (b / n - 0.5) * size + d * drift;
           c.drawImage(tex, a * 40, b * 40, 40, 40, px, py, s + 0.5, s + 0.5);
         }
       }

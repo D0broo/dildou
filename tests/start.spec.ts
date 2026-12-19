@@ -76,7 +76,7 @@ test("a stalled font cannot block the ready page and loads later", async ({
   await expect(page.locator("#boot")).toHaveCount(0);
 });
 test("a failed app download offers a working retry", async ({ page }) => {
-  const main = /\/src\/main\.tsx(\?.*)?$/;
+  const main = /\/(?:src\/main\.tsx|assets\/main-[\w-]+\.js)(?:\?.*)?$/;
   await page.route(main, (route) => route.abort());
   await page.goto("/analysis/limits", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#boot")).toContainText("Ошибка загрузки");

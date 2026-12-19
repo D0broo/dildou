@@ -97,7 +97,7 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
   const opening =
     (before.length > 0 && before.angle !== after.angle) ||
     (before.length > 0 && !after.length);
-  const { canvas, c, w, h } = layer("lessonImpulse");
+  const { canvas, c, w, h } = layer("lessonImpulse", true);
   const phase = { t: 0 };
   const duration = opening ? 1.05 : 0.69;
   const arrival = opening ? 0.5 : 0.26;
@@ -125,23 +125,25 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
       c.scale(scale, scale);
       if (!after.length) c.globalAlpha = 1 - smooth(0.38, 0.62, t);
       c.drawImage(source, -585, -214, 1170, 428);
-      c.globalCompositeOperation = "source-atop";
-      const radius = 12 + smooth(0, 0.62, t) * 500;
-      const wave = c.createRadialGradient(
-        u,
-        v,
-        Math.max(0, radius - 135),
-        u,
-        v,
-        radius,
-      );
-      wave.addColorStop(0, "#03b6ff00");
-      wave.addColorStop(0.64, "#12c5ffdf");
-      wave.addColorStop(0.86, "#efffffef");
-      wave.addColorStop(1, "#ffffff00");
-      c.fillStyle = wave;
-      c.globalAlpha *= 1 - smooth(0.21, 0.62, t);
-      c.fillRect(-585, -214, 1170, 428);
+      if (t < 0.62) {
+        c.globalCompositeOperation = "source-atop";
+        const radius = 12 + smooth(0, 0.62, t) * 500;
+        const wave = c.createRadialGradient(
+          u,
+          v,
+          Math.max(0, radius - 135),
+          u,
+          v,
+          radius,
+        );
+        wave.addColorStop(0, "#03b6ff00");
+        wave.addColorStop(0.64, "#12c5ffdf");
+        wave.addColorStop(0.86, "#efffffef");
+        wave.addColorStop(1, "#ffffff00");
+        c.fillStyle = wave;
+        c.globalAlpha *= 1 - smooth(0.21, 0.62, t);
+        c.fillRect(-585, -214, 1170, 428);
+      }
       c.restore();
     }
     c.save();

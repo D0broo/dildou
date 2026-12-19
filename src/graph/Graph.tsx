@@ -3,6 +3,7 @@ import { useMedia } from "../app/useMedia";
 import { MaterialsButton } from "../sources/MaterialsButton";
 import { LiquidKey } from "../app/LiquidKey";
 import { KeyIcon } from "../app/KeyIcon";
+import { warmNeurons } from "./lessonNeuron";
 import { diveIn } from "./Dive";
 import { chapterFlight } from "../lesson/ChapterFlight";
 import { MapNeuron, type WaveListeners } from "./MapNeuron";
@@ -18,7 +19,7 @@ import {
 import { ArrowUpRight, AudioWaveform, ZoomOut } from "lucide-react";
 import gsap from "gsap";
 import { go, useApp, useText, openMap } from "../app/model";
-import { network, pulse, type Point } from "./paint";
+import { network, pulseLayer, type Point } from "./paint";
 import "./graph.css";
 const importReader = () =>
   import("../lesson/Lesson").then((m) => ({ default: m.Reader }));
@@ -34,29 +35,46 @@ function MapView({
   selected: number;
   open: (path: string, box: DOMRect) => void;
 }) {
-  const { topic, url, lesson } = useApp(),
+  const { topic, url, lesson, panel } = useApp(),
     t = useText();
   const quality = usePrefs((s) => s.quality);
   const lessons = topic!.lessons;
   const box = useRef<HTMLDivElement>(null);
   const vertical = useMedia("(max-width: 960px)") || lessons.length > 7;
   const waves = useMemo<WaveListeners>(() => new Map(), []);
+  const pauseMotion = useRef<((stop: boolean) => void) | null>(null);
   const [hover, setHover] = useState(-1);
   const active = lesson ? selected : hover < 0 ? selected : hover;
+  useEffect(() => {
+    if (lesson || panel) return;
+    // Skip cells the pointer just crosses on the way to its destination.
+    let cancel: (() => void) | undefined;
+    const timer = window.setTimeout(() => {
+      cancel = warmNeurons([active]);
+    }, 100);
+    return () => {
+      clearTimeout(timer);
+      cancel?.();
+    };
+  }, [active, lesson, quality, panel]);
   useLayoutEffect(() => {
     const el = box.current!;
     const [bg, fx] = Array.from(
       el.querySelectorAll(":scope > canvas") as NodeListOf<HTMLCanvasElement>,
     ).map((c) => c.getContext("2d")!);
     let nodes: Point[] = [];
+    const { pulse, clear } = pulseLayer(fx);
+    let stopped = true,
+      lastNode = -1;
     const clock = { time: 0 };
     const steps = 2 * (lessons.length - 1);
     function update() {
-      if (paused) return;
-      const signal = pulse(fx, nodes, clock.time, vertical);
-      waves.forEach((drawWave, i) =>
-        drawWave(signal?.node === i ? signal.progress : 0),
-      );
+      if (stopped) return;
+      const signal = pulse(nodes, clock.time, vertical);
+      if (!signal) return;
+      if (lastNode !== signal.node) waves.get(lastNode)?.(0);
+      lastNode = signal.node;
+      waves.get(lastNode)?.(signal.progress);
     }
     function draw() {
       const { clientWidth: w, clientHeight: h } = el;
@@ -76,12 +94,13 @@ function MapView({
     const obs = new ResizeObserver(draw);
     obs.observe(el);
     const motion =
-      paused || lessons.length < 2
+      lessons.length < 2
         ? null
         : gsap.fromTo(
             clock,
             { time: 0 },
             {
+              paused: true,
               time: steps,
               ease: "none",
               repeat: -1,
@@ -89,41 +108,84 @@ function MapView({
               onUpdate: update,
             },
           );
+    pauseMotion.current = (stop) => {
+      stopped = stop;
+      if (stop) {
+        motion?.pause();
+        clear();
+        waves.get(lastNode)?.(0);
+        lastNode = -1;
+      } else motion?.play();
+    };
     return () => {
+      pauseMotion.current = null;
       obs.disconnect();
       motion?.kill();
-      fx.clearRect(0, 0, fx.canvas.width, fx.canvas.height);
-      waves.forEach((drawWave) => drawWave(0));
+      clear();
+      waves.get(lastNode)?.(0);
     };
+  }, [vertical, lessons, waves, quality]);
+  useLayoutEffect(() => {
+    const sync = () => pauseMotion.current?.(paused || document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
   }, [vertical, lessons, waves, quality, paused]);
   useLayoutEffect(() => {
     if (paused || vertical || matchMedia("(hover:none)").matches) return;
     const el = box.current!;
-    const tilt = gsap.quickTo(el, "rotationY", {
-      duration: 0.65,
-      ease: "power2.out",
-    });
-    const pitch = gsap.quickTo(el, "rotationX", {
-      duration: 0.65,
-      ease: "power2.out",
-    });
+    // The plane stays fixed even while its child tilts towards the pointer.
+    let area: DOMRect | undefined;
+    let frame = 0,
+      x = 0,
+      y = 0,
+      last = 0;
+    function invalidate() {
+      area = undefined;
+    }
+    function applyTilt(now: number) {
+      if (now - last < 40) {
+        frame = requestAnimationFrame(applyTilt);
+        return;
+      }
+      last = now;
+      frame = 0;
+      const rect = (area ??= el.parentElement!.getBoundingClientRect());
+      if (!rect.width || !rect.height) return;
+      const yaw = ((x - rect.left) / rect.width - 0.5) * 4;
+      const pitch = (0.5 - (y - rect.top) / rect.height) * 4;
+      el.style.transform =
+        "rotateX(" +
+        pitch.toFixed(2) +
+        "deg) rotateY(" +
+        yaw.toFixed(2) +
+        "deg)";
+    }
     function move(e: PointerEvent) {
-      const rect = el.getBoundingClientRect();
-      tilt(((e.clientX - rect.left) / rect.width - 0.5) * 4);
-      pitch((0.5 - (e.clientY - rect.top) / rect.height) * 4);
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(applyTilt);
     }
     function reset() {
-      tilt(0);
-      pitch(0);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      invalidate();
+      el.style.removeProperty("transform");
     }
+    const resize = new ResizeObserver(invalidate);
+    resize.observe(el.parentElement!);
+    window.addEventListener("scroll", invalidate, true);
+    window.addEventListener("resize", invalidate);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", reset);
     return () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", reset);
-      tilt.tween.kill();
-      pitch.tween.kill();
-      gsap.set(el, { clearProps: "transform" });
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", invalidate, true);
+      window.removeEventListener("resize", invalidate);
+      el.style.removeProperty("transform");
     };
   }, [paused, vertical, lessons, quality]);
   return (
@@ -253,6 +315,13 @@ export function Graph() {
 
   const simple = useQuietMotion();
   const selected = lesson ? topic!.lessons.indexOf(lesson) : last;
+  useEffect(() => {
+    if (!lesson || panel) return;
+    const neighbors = [selected + 1, selected - 1].filter(
+      (i) => i >= 0 && i < topic!.lessons.length,
+    );
+    return warmNeurons(neighbors);
+  }, [lesson, panel, selected, topic]);
   const sky = useRef<HTMLDivElement>(null),
     sheet = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

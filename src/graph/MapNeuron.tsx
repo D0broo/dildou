@@ -1,4 +1,5 @@
 import { usePrefs, pixelCap } from "../app/preferences";
+import { useApp } from "../app/model";
 import { useLayoutEffect, useRef } from "react";
 import { smooth } from "../app/motion";
 import { neuronSurface } from "./surface";
@@ -69,6 +70,13 @@ export function MapNeuron({
       visible = false,
       frame = 0,
       last = 0;
+    let pending: PointerEvent | null = null;
+    let bounds: DOMRect | undefined,
+      rotation: DOMMatrixReadOnly,
+      measured = 0;
+    function invalidate() {
+      bounds = undefined;
+    }
     let hovered = false,
       moved = false;
     let x = center,
@@ -168,7 +176,12 @@ export function MapNeuron({
         vy = y - prevY;
       const len2 = vx * vx + vy * vy;
       const radius = 40;
+      const left = Math.min(prevX, x) - radius,
+        right = Math.max(prevX, x) + radius;
+      const top = Math.min(prevY, y) - radius,
+        bottom = Math.max(prevY, y) + radius;
       for (const v of cubes) {
+        if (v.x < left || v.x > right || v.y < top || v.y > bottom) continue;
         const u = len2
           ? Math.max(
               0,
@@ -193,14 +206,28 @@ export function MapNeuron({
       moved = len2 > 0;
     }
 
+    function covered() {
+      const { lesson, panel } = useApp.getState();
+      return !!(lesson || panel);
+    }
     function schedule() {
-      if (!frame && visible && !document.hidden && !(off || reduced.matches))
+      if (
+        !frame &&
+        visible &&
+        !covered() &&
+        !document.hidden &&
+        !(off || reduced.matches)
+      )
         frame = requestAnimationFrame(tick);
     }
     function tick(now: number) {
       frame = 0;
       const dt = Math.min(40, now - last);
       last = now;
+      if (pending) {
+        locate(pending, now);
+        pending = null;
+      }
       if (moved) sample();
       let animating = false;
       const decay = 1 - Math.exp(-dt / 88);
@@ -226,8 +253,19 @@ export function MapNeuron({
 
     function move(e: PointerEvent) {
       if (e.pointerType === "touch" || off || reduced.matches) return;
-      const box = el.getBoundingClientRect();
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      pending = e;
+      schedule();
+    }
+    function locate(e: PointerEvent, now: number) {
+      // Sample the slow floating transform separately from the pointer rate.
+      if (!bounds || now - measured > 80) {
+        bounds = el.getBoundingClientRect();
+        rotation = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+        measured = now;
+      }
+      const box = bounds,
+        matrix = rotation;
+      if (!box.width || !box.height) return;
       const scale = size * (Math.abs(matrix.a) + Math.abs(matrix.b));
       const dx = ((e.clientX - box.left) / box.width - 0.5) * scale;
       const dy = ((e.clientY - box.top) / box.height - 0.5) * scale;
@@ -238,31 +276,37 @@ export function MapNeuron({
         prevY = y;
       }
       hovered = moved = true;
-      schedule();
     }
 
     function leave() {
+      invalidate();
+      pending = null;
       hovered = false;
       moved = false;
       for (const p of trail.values()) p.strength = 0;
       if (trail.size) schedule();
     }
     function refresh() {
-      if (!visible || document.hidden || off || reduced.matches) {
+      if (!visible || covered() || document.hidden || off || reduced.matches) {
         cancelAnimationFrame(frame);
         frame = 0;
         trail.clear();
         leave();
       }
-      if (visible && !document.hidden) {
+      if (visible && !covered() && !document.hidden) {
         draw();
-        if (moved) schedule();
+        if (moved || pending) schedule();
       }
     }
+    const unwatch = useApp.subscribe((state, prev) => {
+      if (!!(state.lesson || state.panel) !== !!(prev.lesson || prev.panel))
+        refresh();
+    });
     waves.set(index, (next) => {
       if (progress === next) return;
       progress = next;
-      if (visible && !document.hidden && !frame) draw();
+      // Merge a wave and a hover on the same neuron into one paint.
+      schedule();
     });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -272,16 +316,21 @@ export function MapNeuron({
     draw();
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("scroll", invalidate, true);
+    window.addEventListener("resize", invalidate);
     host.addEventListener("pointerenter", move);
     host.addEventListener("pointermove", move);
     host.addEventListener("pointerleave", leave);
     host.addEventListener("pointercancel", leave);
     return () => {
+      unwatch();
       waves.delete(index);
       observer.disconnect();
       cancelAnimationFrame(frame);
       reduced.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("scroll", invalidate, true);
+      window.removeEventListener("resize", invalidate);
       host.removeEventListener("pointerenter", move);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);

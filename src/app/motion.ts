@@ -5,13 +5,23 @@ export function smooth(a: number, b: number, time: number) {
   return f * f * (3 - 2 * f);
 }
 
-export function layer(name: string) {
+export function layer(name: string, limitResolution = false) {
   const canvas = document.createElement("canvas");
   canvas.className = name;
   canvas.setAttribute("aria-hidden", "true");
+  const { quality } = usePrefs.getState();
   const w = innerWidth,
-    h = innerHeight,
-    ratio = Math.min(pixelCap[usePrefs.getState().quality], devicePixelRatio);
+    h = innerHeight;
+  // Flying particles and fog are transient. Keep the full-detail setting
+  // and the persistent diagram independent of this fill-rate budget.
+  const budget = quality === "eco" ? 1_300_000 : 2_300_000;
+  const ratio = Math.min(
+    pixelCap[quality],
+    devicePixelRatio,
+    limitResolution && quality !== "high"
+      ? Math.sqrt(budget / (w * h))
+      : Infinity,
+  );
   canvas.width = Math.ceil(w * ratio);
   canvas.height = Math.ceil(h * ratio);
   canvas.style.cssText =
@@ -26,6 +36,16 @@ export function cameraPass(c: CanvasRenderingContext2D, w: number, h: number) {
   const { quality, effects, night } = usePrefs.getState(),
     power = effects / 100;
   const span = Math.hypot(w, h) * 0.58;
+  // Cache the soft edge instead of rasterizing a viewport-sized gradient
+  // with a different center for each frame of the camera move.
+  const edge = document.createElement("canvas");
+  edge.width = edge.height = 512;
+  const ink = edge.getContext("2d")!;
+  const vignette = ink.createRadialGradient(256, 256, 32, 256, 256, 128);
+  vignette.addColorStop(0, "#0f294900");
+  vignette.addColorStop(1, night ? "#010612cc" : "#0c3f745c");
+  ink.fillStyle = vignette;
+  ink.fillRect(0, 0, 512, 512);
   const dust = Array.from(
     { length: Math.round(102 * detail[quality] * power) },
     (_, j) => {
@@ -37,12 +57,19 @@ export function cameraPass(c: CanvasRenderingContext2D, w: number, h: number) {
     if (t >= 1 || !power) return;
     c.save();
     const fade = Math.sin(t * Math.PI) * power;
-    const vignette = c.createRadialGradient(x, y, span * 0.25, x, y, span);
-    vignette.addColorStop(0, "#0f294900");
-    vignette.addColorStop(1, night ? "#010612cc" : "#0c3f745c");
     c.globalAlpha = fade;
-    c.fillStyle = vignette;
-    c.fillRect(0, 0, w, h);
+    const factor = 128 / span;
+    c.drawImage(
+      edge,
+      256 - x * factor,
+      256 - y * factor,
+      w * factor,
+      h * factor,
+      0,
+      0,
+      w,
+      h,
+    );
     c.strokeStyle = night ? "#91f4ff" : "#ffffff";
     for (const d of dust) {
       const z = (d.z + t * t * 1.4) % 1;

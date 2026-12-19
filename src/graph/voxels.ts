@@ -217,10 +217,17 @@ export function mapCell(index: number) {
   if (mapShapes.size < 16) mapShapes.set(index, shape);
   return shape;
 }
-let cachedSheet: HTMLCanvasElement | undefined;
+let cachedSheet: HTMLCanvasElement | ImageBitmap | undefined;
 export function spriteSheet() {
   if (cachedSheet) return cachedSheet;
-  const sheet = document.createElement("canvas");
+  // The atlas never changes. A bitmap avoids synchronizing a canvas
+  // source for each of the thousands of voxel draws in a frame.
+  const offscreen =
+    typeof OffscreenCanvas !== "undefined" &&
+    typeof OffscreenCanvas.prototype.transferToImageBitmap === "function"
+      ? new OffscreenCanvas(32 * 18, 32)
+      : undefined;
+  const sheet = offscreen ?? document.createElement("canvas");
   sheet.width = 32 * 18;
   sheet.height = 32;
   const c = sheet.getContext("2d")!;
@@ -254,6 +261,7 @@ export function spriteSheet() {
     c.fillRect(1, 8, 23, 23);
     c.translate(32, 0);
   }
-  cachedSheet = sheet;
-  return sheet;
+  cachedSheet =
+    sheet instanceof HTMLCanvasElement ? sheet : sheet.transferToImageBitmap();
+  return cachedSheet;
 }

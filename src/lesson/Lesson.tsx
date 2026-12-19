@@ -326,6 +326,19 @@ const structures = [
     "0000000000000",
   ],
 ];
+// Group the pixels by color once instead of mounting hundreds of SVG nodes on each turn.
+const stamps = structures.map((rows) => {
+  const paths = ["", ""];
+  let n = 0;
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++)
+      if (row[x] === "1") {
+        paths[n++ % 4 === 0 ? 1 : 0] +=
+          "M" + x * 2 + " " + y * 2 + "h1.92v1.92h-1.92Z";
+      }
+  });
+  return paths;
+});
 function StructureIcon({ part }: { part: number }) {
   return (
     <svg
@@ -334,21 +347,8 @@ function StructureIcon({ part }: { part: number }) {
       viewBox="0 0 26 26"
       fill="currentColor"
     >
-      {structures[part].map((row, y) =>
-        Array.from(
-          row,
-          (pixel, x) =>
-            pixel === "1" && (
-              <rect
-                key={x + "-" + y}
-                x={x * 2}
-                y={y * 2}
-                width="1.92"
-                height="1.92"
-              />
-            ),
-        ),
-      )}
+      <path d={stamps[part][0]} />
+      <path className="stampAccent" d={stamps[part][1]} />
     </svg>
   );
 }

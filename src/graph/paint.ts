@@ -106,17 +106,37 @@ function onPath(nodes: Point[], position: number, vertical: boolean) {
   return curve(nodes[i], nodes[i + 1], position - i, vertical);
 }
 
-export function pulse(c: Pen, nodes: Point[], time: number, vertical: boolean) {
-  c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-  if (nodes.length < 2) return;
-  const signal = signalAt(time, nodes.length);
-  const head = onPath(nodes, signal.position, vertical);
-  glow(c, head.x, head.y, 34, "#028cffcf");
-  for (let j = 0; j <= 32; j++) {
-    const past = time - ((32 - j) * 0.21) / 32;
-    const q = onPath(nodes, positionAt(past, nodes.length - 1), vertical);
-    dot(c, q.x, q.y, 1.2 + j / 12, "rgba(15,154,247," + j / 40 + ")");
+// Only the previous head and its short tail need clearing between frames.
+export function pulseLayer(c: Pen) {
+  let left = 0,
+    top = 0,
+    right = 0,
+    bottom = 0;
+  function clear() {
+    if (right > left) c.clearRect(left, top, right - left, bottom - top);
+    left = top = right = bottom = 0;
   }
-  dot(c, head.x, head.y, 3.8, "white");
-  return signal;
+  function pulse(nodes: Point[], time: number, vertical: boolean) {
+    clear();
+    if (nodes.length < 2) return;
+    const signal = signalAt(time, nodes.length);
+    const head = onPath(nodes, signal.position, vertical);
+    left = head.x - 36;
+    right = head.x + 36;
+    top = head.y - 36;
+    bottom = head.y + 36;
+    glow(c, head.x, head.y, 34, "#028cffcf");
+    for (let j = 0; j <= 32; j++) {
+      const past = time - ((32 - j) * 0.21) / 32;
+      const q = onPath(nodes, positionAt(past, nodes.length - 1), vertical);
+      left = Math.min(left, q.x - 6);
+      right = Math.max(right, q.x + 6);
+      top = Math.min(top, q.y - 6);
+      bottom = Math.max(bottom, q.y + 6);
+      dot(c, q.x, q.y, 1.2 + j / 12, "rgba(15,154,247," + j / 40 + ")");
+    }
+    dot(c, head.x, head.y, 3.8, "white");
+    return signal;
+  }
+  return { pulse, clear };
 }

@@ -620,7 +620,12 @@ html[data-theme="night"] body {
   opacity: 0.23;
 }
 [data-theme="night"] #root .graph .caption:before {
-  background: #071a31aa;
+  background: radial-gradient(
+    ellipse closest-side,
+    #071a31d9 42%,
+    #071a31ad 62%,
+    transparent 90%
+  );
 }
 [data-theme="night"] body:has(.knowledge) #root .climate .terrain {
   opacity: 0.085;

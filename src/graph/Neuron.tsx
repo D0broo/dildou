@@ -1,8 +1,9 @@
 import { tone } from "../app/sound";
-import { usePrefs, pixelCap } from "../app/preferences";
+import { usePrefs } from "../app/preferences";
 import { useLayoutEffect, useRef } from "react";
 import { neuronSurface } from "./surface";
-import { anatomy, axonY, type Branch, type Voxel } from "./voxels";
+import { axonY, type Voxel } from "./voxels";
+import { cellKey, lessonNeuron } from "./lessonNeuron";
 export function Neuron({
   index,
   paused = false,
@@ -26,35 +27,18 @@ export function Neuron({
   useLayoutEffect(() => {
     const el = ref.current!,
       host = el.parentElement!;
-    const w = 1170,
-      h = 428;
-    const branches: Branch[] = [];
-    const cubes = anatomy(index, true, branches);
+    const { w, h, branches, cubes, buckets, spatial, density, layer } =
+      lessonNeuron(index);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const { c, paint, restore, aura } = neuronSurface(
       el,
       cubes,
       w,
       h,
-      Math.min(pixelCap[quality], devicePixelRatio * 1.5),
+      density,
+      layer,
     );
-    const buckets: Voxel[][] = [];
-    const spatial = new Map<number, Voxel[]>();
     const trail = new Map<Voxel, number>();
-    const key = (x: number, y: number) =>
-      Math.floor(y / 48) * 64 + Math.floor(x / 48);
-    for (const v of cubes) {
-      const cell = key(v.x, v.y);
-      if (!spatial.has(cell)) spatial.set(cell, []);
-      spatial.get(cell)!.push(v);
-      if (v.part !== 3 && (v.part !== 2 || Math.abs(v.y - axonY(v.x)) >= 6))
-        continue;
-      const bin =
-        v.part === 3
-          ? 100 + Math.floor(v.phase / 10)
-          : Math.floor(v.phase * 64);
-      (buckets[bin] ??= []).push(v);
-    }
     let prevX = -200,
       prevY = -200,
       mx = -200,
@@ -69,8 +53,21 @@ export function Neuron({
       painted = part;
     const cx = 248,
       cy = 214;
+    let bounds: DOMRect | undefined,
+      measured = 0;
+    function invalidate() {
+      bounds = undefined;
+    }
     function target(e: PointerEvent | MouseEvent) {
-      const b = el.getBoundingClientRect();
+      if (!bounds || e.timeStamp - measured > 100 || e.type === "click") {
+        bounds = el.getBoundingClientRect();
+        measured = e.timeStamp;
+      }
+      const b = bounds;
+      if (!b.width || !b.height) {
+        mx = my = -200;
+        return;
+      }
       if (b.height > b.width) {
         mx = ((e.clientY - b.top) * w) / b.height;
         my = h - ((e.clientX - b.left) * h) / b.width;
@@ -81,7 +78,7 @@ export function Neuron({
     }
 
     function nearby(x: number, y: number, visit: (v: Voxel) => void) {
-      const cell = key(x, y);
+      const cell = cellKey(x, y);
       for (let row = -64; row <= 64; row += 64)
         for (let col = -1; col <= 1; col++) {
           const batch = spatial.get(cell + row + col);
@@ -106,7 +103,14 @@ export function Neuron({
       if (which >= 0) tone("step", which);
       if (which >= 0) visual.current.onPick?.(which, [mx / w, my / h]);
     }
+    let pending: PointerEvent | null = null;
     function move(e: PointerEvent) {
+      if (visual.current.paused) return;
+      pending = e;
+      dirty = true;
+      resume();
+    }
+    function track(e: PointerEvent) {
       target(e);
       if (!hover) {
         prevX = mx;
@@ -121,13 +125,15 @@ export function Neuron({
         host.toggleAttribute("data-hit", next >= 0);
       }
       over = next;
-      resume();
     }
     function leave() {
+      invalidate();
+      pending = null;
       hover = false;
       over = -1;
       dirty = true;
       host.removeAttribute("data-hit");
+      host.style.removeProperty("cursor");
       resume();
     }
     function highlight(dt: number) {
@@ -162,6 +168,8 @@ export function Neuron({
         trail.clear();
         hover = false;
         over = -1;
+        host.removeAttribute("data-hit");
+        host.style.removeProperty("cursor");
         painted = visual.current.part;
       }
       const travel = (((age + index * 167) % 4330) - 470) * 0.298 + 248;
@@ -235,7 +243,17 @@ export function Neuron({
     function tick(now: number) {
       frame = 0;
       const dt = now - last;
-      if ((dirty && dt >= 8) || dt >= 30) {
+      if (!visible || document.hidden || visual.current.paused) return;
+      if (pending) {
+        track(pending);
+        pending = null;
+      }
+      // Follow input and its fade at display speed. Throttle only idle pulses.
+      if (
+        dirty ||
+        (!hover && trail.size) ||
+        dt >= (quality === "eco" ? 30 : 15)
+      ) {
         age += Math.min(dt, 100);
         last = now;
         draw(dt);
@@ -254,18 +272,32 @@ export function Neuron({
         frame = requestAnimationFrame(tick);
     }
     function refresh() {
+      invalidate();
       dirty = true;
+      if (!visible || document.hidden || visual.current.paused) {
+        cancelAnimationFrame(frame);
+        frame = last = 0;
+        pending = null;
+        hover = false;
+        over = -1;
+        trail.clear();
+        host.removeAttribute("data-hit");
+        host.style.removeProperty("cursor");
+        return;
+      }
       resume();
     }
     wake.current = refresh;
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) refresh();
+      refresh();
     });
     observer.observe(el);
     draw(0);
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("scroll", invalidate, true);
+    window.addEventListener("resize", invalidate);
     host.addEventListener("click", pick);
     host.addEventListener("pointermove", move);
     host.addEventListener("pointerleave", leave);
@@ -274,6 +306,8 @@ export function Neuron({
       observer.disconnect();
       reduced.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("scroll", invalidate, true);
+      window.removeEventListener("resize", invalidate);
       host.removeEventListener("click", pick);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);

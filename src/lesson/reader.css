@@ -546,6 +546,17 @@
   width: 39px;
   background: #ffffffca;
 }
+/* Keep the liquid wave, with a single gradient on idle page keys. */
+body #root .reader .chapterNav .liquidSkin {
+  filter: none;
+}
+.reader
+  .chapterNav
+  button:not(:hover, :focus-visible)
+  .liquidSkin
+  path:last-child {
+  display: none;
+}
 .chapterNav button:disabled {
   opacity: 0.41;
 }
@@ -606,7 +617,7 @@
   height: 28px;
   transition: transform 0.3s;
 }
-.structureIcon rect:nth-child(4n + 1) {
+.structureIcon .stampAccent {
   fill: #0aa0d8;
 }
 .pin:is(:hover, :focus-visible) .structureIcon {

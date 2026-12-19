@@ -109,7 +109,9 @@ export function LiquidSurface() {
           (w - r) +
           " " +
           height(0) +
-          curve(w - r, r, samples, height) +
+          (edge.y.every((offset) => offset === 0)
+            ? "H" + r
+            : curve(w - r, r, samples, height)) +
           "Q0 " +
           height(samples) +
           " 0 " +

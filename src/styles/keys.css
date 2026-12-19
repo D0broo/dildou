@@ -256,8 +256,13 @@ body .graph .cell .caption {
   line-height: 1.2;
 }
 body .graph .cell .caption:before {
-  background: radial-gradient(ellipse, #fff 42%, #ffffffc9 63%, #ffffff00 90%);
-  inset: -10px -14px;
+  background: radial-gradient(
+    ellipse closest-side,
+    #fff 38%,
+    #ffffffc9 62%,
+    #ffffff00
+  );
+  inset: -16px -22px;
 }
 body .graph .cell .caption small {
   font-size: 10px;
@@ -321,7 +326,7 @@ body .reader .study :is(.walk, .practice, .heading) small {
   font-size: 13px;
 }
 
-body .reader .pin .structureIcon rect:nth-child(4n + 1) {
+body .reader .pin .structureIcon .stampAccent {
   fill: var(--accent);
 }
 

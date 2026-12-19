@@ -83,6 +83,12 @@
   margin: auto;
   isolation: isolate;
 }
+/* Interpolate small tilt changes on the compositor between pointer samples. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sky[data-stop="false"] .field:not(.vertical) {
+    transition: transform 0.48s cubic-bezier(0.18, 0.7, 0.25, 1);
+  }
+}
 .field > canvas {
   position: absolute;
   inset: 0;
@@ -327,7 +333,6 @@
 .caption:before {
   inset: -13px -9px;
   background: #fffffff0;
-  filter: blur(11px);
 }
 .caption {
   text-shadow:
@@ -336,7 +341,6 @@
 }
 .vertical .caption:before {
   inset: -6px -6px -6px -8px;
-  filter: blur(6px);
 }
 .dissolve {
   position: absolute;
@@ -354,7 +358,6 @@
 
 .caption:before {
   inset: -9px -5px;
-  filter: blur(10px);
 }
 .graph .sky .caption {
   color: #152c48;
